@@ -57,17 +57,6 @@ export default function RegisterPage() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">슬러그 (URL 식별자)</label>
-          <input
-            type="text"
-            required
-            value={form.slug}
-            onChange={(e) => setForm({ ...form, slug: e.target.value })}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="samsung-construction"
-          />
-        </div>
-        <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">담당자 이름</label>
           <input
             type="text"
