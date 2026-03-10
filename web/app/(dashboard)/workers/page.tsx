@@ -75,7 +75,7 @@ export default function WorkersPage() {
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 취소
               </button>
@@ -92,20 +92,20 @@ export default function WorkersPage() {
       )}
 
       {isLoading ? (
-        <div className="text-sm text-gray-400 py-8 text-center">로딩 중...</div>
+        <div className="text-sm text-gray-500 py-8 text-center">로딩 중...</div>
       ) : workers.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
-          <p className="text-gray-400 text-sm">등록된 작업자가 없습니다.</p>
+          <p className="text-gray-500 text-sm">등록된 작업자가 없습니다.</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">이름</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">직종</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">연락처</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">기본 일당</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">이름</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">직종</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">연락처</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">기본 일당</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -116,8 +116,8 @@ export default function WorkersPage() {
                       {w.name}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{w.trade_type || '-'}</td>
-                  <td className="px-4 py-3 text-gray-600">{w.phone || '-'}</td>
+                  <td className="px-4 py-3 text-gray-700">{w.trade_type || '-'}</td>
+                  <td className="px-4 py-3 text-gray-700">{w.phone || '-'}</td>
                   <td className="px-4 py-3 text-right text-gray-900 font-medium">
                     {formatNumber(Number(w.daily_wage))}원
                   </td>

@@ -131,8 +131,8 @@ export default function AttendancePage() {
                 <table className="w-full text-sm mb-4">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="text-left px-3 py-2 font-medium text-gray-600">작업자</th>
-                      <th className="text-left px-3 py-2 font-medium text-gray-600">출근 코드</th>
+                      <th className="text-left px-3 py-2 font-semibold text-gray-800">작업자</th>
+                      <th className="text-left px-3 py-2 font-semibold text-gray-800">출근 코드</th>
                       <th className="px-3 py-2 w-10"></th>
                     </tr>
                   </thead>
@@ -177,7 +177,7 @@ export default function AttendancePage() {
             )}
 
             {rows.length === 0 && selectedSite && (
-              <p className="text-sm text-gray-400 text-center py-4">
+              <p className="text-sm text-gray-500 text-center py-4">
                 현장 작업자를 불러오거나 직접 추가하세요.
               </p>
             )}
@@ -214,24 +214,24 @@ export default function AttendancePage() {
 
           <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
             {records.length === 0 ? (
-              <div className="py-8 text-center text-sm text-gray-400">출근 기록이 없습니다.</div>
+              <div className="py-8 text-center text-sm text-gray-500">출근 기록이 없습니다.</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">날짜</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">작업자</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">현장</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">코드</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">가중치</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">날짜</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">작업자</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">현장</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">코드</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-800">가중치</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {records.map((r) => (
                     <tr key={r.id}>
-                      <td className="px-4 py-3 text-gray-600">{r.work_date.slice(0, 10)}</td>
+                      <td className="px-4 py-3 text-gray-700">{r.work_date.slice(0, 10)}</td>
                       <td className="px-4 py-3">{r.worker?.name || '-'}</td>
-                      <td className="px-4 py-3 text-gray-600">{r.site?.name || '-'}</td>
+                      <td className="px-4 py-3 text-gray-700">{r.site?.name || '-'}</td>
                       <td className="px-4 py-3">
                         <span className="bg-gray-100 px-2 py-0.5 rounded text-xs">{r.attendance_code}</span>
                       </td>

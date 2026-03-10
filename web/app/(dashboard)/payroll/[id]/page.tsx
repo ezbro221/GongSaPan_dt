@@ -65,12 +65,12 @@ export default function PayrollDetailPage() {
     },
   });
 
-  if (isLoading) return <div className="p-6 text-gray-400 text-sm">로딩 중...</div>;
-  if (!period) return <div className="p-6 text-gray-400 text-sm">급여 기간을 찾을 수 없습니다.</div>;
+  if (isLoading) return <div className="p-6 text-gray-500 text-sm">로딩 중...</div>;
+  if (!period) return <div className="p-6 text-gray-500 text-sm">급여 기간을 찾을 수 없습니다.</div>;
 
   const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
   const STATUS_COLOR: Record<string, string> = {
-    DRAFT: 'bg-gray-100 text-gray-600',
+    DRAFT: 'bg-gray-100 text-gray-700',
     CALCULATED: 'bg-blue-100 text-blue-700',
     CONFIRMED: 'bg-green-100 text-green-700',
   };
@@ -152,7 +152,7 @@ export default function PayrollDetailPage() {
 
       {/* 상세 테이블 */}
       {period.status === 'DRAFT' && !preview && (
-        <div className="bg-white rounded-xl border border-gray-100 p-8 text-center text-sm text-gray-400">
+        <div className="bg-white rounded-xl border border-gray-100 p-8 text-center text-sm text-gray-500">
           출근 기록이 있으면 미리보기가 표시됩니다. 급여 계산을 실행하면 확정됩니다.
         </div>
       )}
@@ -162,22 +162,22 @@ export default function PayrollDetailPage() {
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">이름</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">직종</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">가중치합</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">일당</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">공급가</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">세금(3.3%)</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">실지급</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">이름</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">직종</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">가중치합</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">일당</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">공급가</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">세금(3.3%)</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">실지급</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {displayItems.map((item) => (
                 <tr key={item.worker_id} className="hover:bg-gray-50">
                   <td className="px-4 py-3 font-medium">{item.worker_name}</td>
-                  <td className="px-4 py-3 text-gray-600">{item.trade_type || '-'}</td>
+                  <td className="px-4 py-3 text-gray-700">{item.trade_type || '-'}</td>
                   <td className="px-4 py-3 text-right">{Number(item.weight_sum).toFixed(2)}</td>
-                  <td className="px-4 py-3 text-right text-gray-600">{formatNumber(Number(item.daily_wage))}원</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{formatNumber(Number(item.daily_wage))}원</td>
                   <td className="px-4 py-3 text-right">{formatNumber(Number(item.supply_amount))}원</td>
                   <td className="px-4 py-3 text-right text-red-500">{formatNumber(Number(item.tax_amount))}원</td>
                   <td className="px-4 py-3 text-right font-bold text-blue-600">

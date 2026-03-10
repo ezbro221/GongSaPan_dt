@@ -46,8 +46,8 @@ export default function WorkerDetailPage() {
     },
   });
 
-  if (isLoading) return <div className="p-6 text-gray-400 text-sm">로딩 중...</div>;
-  if (!worker) return <div className="p-6 text-gray-400 text-sm">작업자를 찾을 수 없습니다.</div>;
+  if (isLoading) return <div className="p-6 text-gray-500 text-sm">로딩 중...</div>;
+  if (!worker) return <div className="p-6 text-gray-500 text-sm">작업자를 찾을 수 없습니다.</div>;
 
   const fields = [
     { key: 'name', label: '이름' },
@@ -122,7 +122,7 @@ export default function WorkerDetailPage() {
         <div className="bg-white rounded-xl border border-gray-100 p-5">
           <h2 className="font-semibold text-gray-800 mb-4">투입 현장</h2>
           {!worker.sites || worker.sites.length === 0 ? (
-            <p className="text-sm text-gray-400">투입된 현장이 없습니다.</p>
+            <p className="text-sm text-gray-500">투입된 현장이 없습니다.</p>
           ) : (
             <ul className="space-y-2 text-sm">
               {worker.sites.map(({ site, daily_wage_override }) => (

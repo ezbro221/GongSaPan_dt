@@ -12,7 +12,7 @@ const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '�
 const STATUS_COLOR: Record<string, string> = {
   PLANNING: 'bg-yellow-100 text-yellow-700',
   ACTIVE: 'bg-green-100 text-green-700',
-  COMPLETED: 'bg-gray-100 text-gray-600',
+  COMPLETED: 'bg-gray-100 text-gray-700',
   ON_HOLD: 'bg-red-100 text-red-600',
 };
 
@@ -65,8 +65,8 @@ export default function SiteDetailPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['site', id] }),
   });
 
-  if (isLoading) return <div className="p-6 text-gray-400 text-sm">로딩 중...</div>;
-  if (!site) return <div className="p-6 text-gray-400 text-sm">현장을 찾을 수 없습니다.</div>;
+  if (isLoading) return <div className="p-6 text-gray-500 text-sm">로딩 중...</div>;
+  if (!site) return <div className="p-6 text-gray-500 text-sm">현장을 찾을 수 없습니다.</div>;
 
   const assignedWorkers = site.site_workers?.filter((sw) => sw.is_active) ?? [];
 
@@ -114,7 +114,7 @@ export default function SiteDetailPage() {
       {tab === 'workers' && (
         <div>
           <div className="flex justify-between items-center mb-4">
-            <span className="text-sm text-gray-600">투입 작업자 {assignedWorkers.length}명</span>
+            <span className="text-sm text-gray-700">투입 작업자 {assignedWorkers.length}명</span>
             <button
               onClick={() => setShowAssign(!showAssign)}
               className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700"
@@ -162,15 +162,15 @@ export default function SiteDetailPage() {
 
           <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
             {assignedWorkers.length === 0 ? (
-              <div className="py-8 text-center text-sm text-gray-400">배정된 작업자가 없습니다.</div>
+              <div className="py-8 text-center text-sm text-gray-500">배정된 작업자가 없습니다.</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">이름</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">직종</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">기본 일당</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">현장 일당</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">이름</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">직종</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">기본 일당</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">현장 일당</th>
                     <th className="px-4 py-3"></th>
                   </tr>
                 </thead>
@@ -182,9 +182,9 @@ export default function SiteDetailPage() {
                           {sw.worker.name}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-gray-600">{sw.worker.trade_type || '-'}</td>
-                      <td className="px-4 py-3 text-gray-600">{formatNumber(Number(sw.worker.daily_wage))}원</td>
-                      <td className="px-4 py-3 text-gray-600">
+                      <td className="px-4 py-3 text-gray-700">{sw.worker.trade_type || '-'}</td>
+                      <td className="px-4 py-3 text-gray-700">{formatNumber(Number(sw.worker.daily_wage))}원</td>
+                      <td className="px-4 py-3 text-gray-700">
                         {sw.daily_wage_override ? formatNumber(Number(sw.daily_wage_override)) + '원' : '-'}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -208,24 +208,24 @@ export default function SiteDetailPage() {
         <div>
           <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
             {materials.length === 0 ? (
-              <div className="py-8 text-center text-sm text-gray-400">자재비 기록이 없습니다.</div>
+              <div className="py-8 text-center text-sm text-gray-500">자재비 기록이 없습니다.</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">날짜</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">자재명</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">공급업체</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">공급가</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">합계</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">날짜</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">자재명</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-800">공급업체</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-800">공급가</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-800">합계</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {materials.map((m: { id: string; entry_date: string; material_name: string; supplier?: { name: string }; supply_amount: number; total_amount: number }) => (
                     <tr key={m.id}>
-                      <td className="px-4 py-3 text-gray-600">{m.entry_date.slice(0, 10)}</td>
+                      <td className="px-4 py-3 text-gray-700">{m.entry_date.slice(0, 10)}</td>
                       <td className="px-4 py-3">{m.material_name}</td>
-                      <td className="px-4 py-3 text-gray-600">{m.supplier?.name || '-'}</td>
+                      <td className="px-4 py-3 text-gray-700">{m.supplier?.name || '-'}</td>
                       <td className="px-4 py-3 text-right">{formatNumber(Number(m.supply_amount))}원</td>
                       <td className="px-4 py-3 text-right font-medium">{formatNumber(Number(m.total_amount))}원</td>
                     </tr>

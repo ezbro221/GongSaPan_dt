@@ -82,14 +82,14 @@ export default function SettingsPage() {
               출근 코드 목록
             </div>
             {codes.length === 0 ? (
-              <div className="py-6 text-center text-sm text-gray-400">코드가 없습니다.</div>
+              <div className="py-6 text-center text-sm text-gray-500">코드가 없습니다.</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="text-left px-4 py-2 font-medium text-gray-600">코드</th>
-                    <th className="text-left px-4 py-2 font-medium text-gray-600">라벨</th>
-                    <th className="text-right px-4 py-2 font-medium text-gray-600">가중치</th>
+                    <th className="text-left px-4 py-2 font-semibold text-gray-800">코드</th>
+                    <th className="text-left px-4 py-2 font-semibold text-gray-800">라벨</th>
+                    <th className="text-right px-4 py-2 font-semibold text-gray-800">가중치</th>
                     <th className="px-4 py-2"></th>
                   </tr>
                 </thead>
@@ -152,7 +152,7 @@ export default function SettingsPage() {
               className="space-y-3"
             >
               <div>
-                <label className="block text-xs text-gray-600 mb-1">코드 (영문 대문자)</label>
+                <label className="block text-xs text-gray-700 mb-1">코드 (영문 대문자)</label>
                 <input
                   required
                   value={codeForm.code}
@@ -163,7 +163,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-600 mb-1">라벨</label>
+                <label className="block text-xs text-gray-700 mb-1">라벨</label>
                 <input
                   required
                   value={codeForm.label}
@@ -173,7 +173,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-600 mb-1">가중치</label>
+                <label className="block text-xs text-gray-700 mb-1">가중치</label>
                 <input
                   required
                   type="number"
@@ -205,22 +205,22 @@ export default function SettingsPage() {
               공급업체 목록
             </div>
             {suppliers.length === 0 ? (
-              <div className="py-6 text-center text-sm text-gray-400">공급업체가 없습니다.</div>
+              <div className="py-6 text-center text-sm text-gray-500">공급업체가 없습니다.</div>
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="text-left px-4 py-2 font-medium text-gray-600">업체명</th>
-                    <th className="text-left px-4 py-2 font-medium text-gray-600">담당자</th>
-                    <th className="text-left px-4 py-2 font-medium text-gray-600">연락처</th>
+                    <th className="text-left px-4 py-2 font-semibold text-gray-800">업체명</th>
+                    <th className="text-left px-4 py-2 font-semibold text-gray-800">담당자</th>
+                    <th className="text-left px-4 py-2 font-semibold text-gray-800">연락처</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {suppliers.map((s) => (
                     <tr key={s.id}>
                       <td className="px-4 py-2.5 font-medium">{s.name}</td>
-                      <td className="px-4 py-2.5 text-gray-600">{s.contact_name || '-'}</td>
-                      <td className="px-4 py-2.5 text-gray-600">{s.phone || '-'}</td>
+                      <td className="px-4 py-2.5 text-gray-700">{s.contact_name || '-'}</td>
+                      <td className="px-4 py-2.5 text-gray-700">{s.phone || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -242,7 +242,7 @@ export default function SettingsPage() {
                 { key: 'business_number', label: '사업자번호', placeholder: '000-00-00000' },
               ].map(({ key, label, required, placeholder }) => (
                 <div key={key}>
-                  <label className="block text-xs text-gray-600 mb-1">{label}</label>
+                  <label className="block text-xs text-gray-700 mb-1">{label}</label>
                   <input
                     required={required}
                     value={supplierForm[key as keyof typeof supplierForm]}

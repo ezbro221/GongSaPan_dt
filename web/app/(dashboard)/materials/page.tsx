@@ -181,7 +181,7 @@ export default function MaterialsPage() {
       {/* 필터 + 합계 */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <label className="text-sm text-gray-600">현장 필터:</label>
+          <label className="text-sm text-gray-700">현장 필터:</label>
           <select
             value={filterSite}
             onChange={(e) => setFilterSite(e.target.value)}
@@ -192,44 +192,44 @@ export default function MaterialsPage() {
           </select>
         </div>
         {materials.length > 0 && (
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-gray-700">
             공급가 <strong>{formatNumber(totalSupply)}원</strong> / 합계 <strong>{formatNumber(totalAmount)}원</strong>
           </div>
         )}
       </div>
 
       {isLoading ? (
-        <div className="text-sm text-gray-400 py-8 text-center">로딩 중...</div>
+        <div className="text-sm text-gray-500 py-8 text-center">로딩 중...</div>
       ) : materials.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
-          <p className="text-gray-400 text-sm">자재비 기록이 없습니다.</p>
+          <p className="text-gray-500 text-sm">자재비 기록이 없습니다.</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">날짜</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">현장</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">자재명</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">공급업체</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">수량</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">단가</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">공급가</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">부가세</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">합계</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">날짜</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">현장</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">자재명</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">공급업체</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">수량</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">단가</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">공급가</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">부가세</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">합계</th>
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {materials.map((m) => (
                 <tr key={m.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-gray-600">{m.entry_date.slice(0, 10)}</td>
-                  <td className="px-4 py-3 text-gray-600">{m.site?.name || '-'}</td>
+                  <td className="px-4 py-3 text-gray-700">{m.entry_date.slice(0, 10)}</td>
+                  <td className="px-4 py-3 text-gray-700">{m.site?.name || '-'}</td>
                   <td className="px-4 py-3 font-medium">{m.material_name}</td>
-                  <td className="px-4 py-3 text-gray-600">{m.supplier?.name || '-'}</td>
-                  <td className="px-4 py-3 text-right text-gray-600">{Number(m.quantity).toFixed(2)} {m.unit}</td>
-                  <td className="px-4 py-3 text-right text-gray-600">{formatNumber(Number(m.unit_price))}원</td>
+                  <td className="px-4 py-3 text-gray-700">{m.supplier?.name || '-'}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{Number(m.quantity).toFixed(2)} {m.unit}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{formatNumber(Number(m.unit_price))}원</td>
                   <td className="px-4 py-3 text-right">{formatNumber(Number(m.supply_amount))}원</td>
                   <td className="px-4 py-3 text-right text-gray-500">{formatNumber(Number(m.tax_amount))}원</td>
                   <td className="px-4 py-3 text-right font-semibold">{formatNumber(Number(m.total_amount))}원</td>

@@ -60,7 +60,7 @@ export default function DashboardPage() {
             <Link href="/sites" className="text-xs text-blue-600 hover:underline">전체 보기</Link>
           </div>
           {sites.length === 0 ? (
-            <p className="text-sm text-gray-400">현장이 없습니다.</p>
+            <p className="text-sm text-gray-500">현장이 없습니다.</p>
           ) : (
             <ul className="space-y-2">
               {sites.slice(0, 5).map((site) => (
@@ -72,7 +72,7 @@ export default function DashboardPage() {
                     <span className="text-gray-800">{site.name}</span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
                       site.status === 'ACTIVE' ? 'bg-green-100 text-green-700' :
-                      site.status === 'COMPLETED' ? 'bg-gray-100 text-gray-600' :
+                      site.status === 'COMPLETED' ? 'bg-gray-100 text-gray-700' :
                       'bg-yellow-100 text-yellow-700'
                     }`}>
                       {site.status === 'ACTIVE' ? '진행' : site.status === 'COMPLETED' ? '완료' : '준비'}
@@ -91,7 +91,7 @@ export default function DashboardPage() {
             <Link href="/payroll" className="text-xs text-blue-600 hover:underline">전체 보기</Link>
           </div>
           {payrolls.length === 0 ? (
-            <p className="text-sm text-gray-400">급여 기간이 없습니다.</p>
+            <p className="text-sm text-gray-500">급여 기간이 없습니다.</p>
           ) : (
             <ul className="space-y-2">
               {payrolls.slice(0, 5).map((p) => (
@@ -106,7 +106,7 @@ export default function DashboardPage() {
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
                       p.status === 'CONFIRMED' ? 'bg-green-100 text-green-700' :
                       p.status === 'CALCULATED' ? 'bg-blue-100 text-blue-700' :
-                      'bg-gray-100 text-gray-600'
+                      'bg-gray-100 text-gray-700'
                     }`}>
                       {p.status === 'CONFIRMED' ? '확정' : p.status === 'CALCULATED' ? '계산완료' : '임시'}
                     </span>

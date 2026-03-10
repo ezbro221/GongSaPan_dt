@@ -12,7 +12,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     if (!isLoading && !user && !Cookies.get('token')) {
-      router.push('/login');
+      router.push('/');
     }
   }, [user, isLoading, router]);
 

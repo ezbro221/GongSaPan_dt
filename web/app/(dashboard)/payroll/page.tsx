@@ -9,7 +9,7 @@ import type { PayrollPeriod } from '@/types';
 
 const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
 const STATUS_COLOR: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-600',
+  DRAFT: 'bg-gray-100 text-gray-700',
   CALCULATED: 'bg-blue-100 text-blue-700',
   CONFIRMED: 'bg-green-100 text-green-700',
 };
@@ -93,21 +93,21 @@ export default function PayrollPage() {
       )}
 
       {isLoading ? (
-        <div className="text-sm text-gray-400 py-8 text-center">로딩 중...</div>
+        <div className="text-sm text-gray-500 py-8 text-center">로딩 중...</div>
       ) : periods.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
-          <p className="text-gray-400 text-sm">급여 기간이 없습니다.</p>
+          <p className="text-gray-500 text-sm">급여 기간이 없습니다.</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">기간</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">상태</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">공급가합계</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">세금합계</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600">실지급합계</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">기간</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800">상태</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">공급가합계</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">세금합계</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800">실지급합계</th>
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
@@ -122,10 +122,10 @@ export default function PayrollPage() {
                       {STATUS_LABEL[p.status]}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right text-gray-600">
+                  <td className="px-4 py-3 text-right text-gray-700">
                     {p.total_supply ? formatNumber(Number(p.total_supply)) + '원' : '-'}
                   </td>
-                  <td className="px-4 py-3 text-right text-gray-600">
+                  <td className="px-4 py-3 text-right text-gray-700">
                     {p.total_tax ? formatNumber(Number(p.total_tax)) + '원' : '-'}
                   </td>
                   <td className="px-4 py-3 text-right font-semibold">
