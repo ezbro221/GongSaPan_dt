@@ -1,33 +1,96 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────
+   CSS Variables — Light / Dark
+───────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand: #1B2B4D;
+  --accent: #E8621A;
+  --accent-hover: #d0561a;
+
+  --bg:        #f4f6f9;
+  --bg-card:   #ffffff;
+  --bg-input:  #ffffff;
+  --bg-muted:  #f1f3f7;
+
+  --fg:        #0f172a;
+  --fg-2:      #1e293b;
+  --fg-muted:  #374151;
+  --fg-subtle: #6B7280;
+
+  --border:       #e2e8f0;
+  --border-input: #d1d5db;
+  --ring:         #E8621A;
+
+  --sidebar-bg:     #1B2B4D;
+  --sidebar-active: #E8621A;
+  --sidebar-hover:  rgba(255,255,255,0.08);
+  --sidebar-text:   rgba(255,255,255,0.85);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html.dark {
+  --bg:        #0d1117;
+  --bg-card:   #161b22;
+  --bg-input:  #21262d;
+  --bg-muted:  #161b22;
+
+  --fg:        #e6edf3;
+  --fg-2:      #c9d1d9;
+  --fg-muted:  #8b949e;
+  --fg-subtle: #6e7681;
+
+  --border:       #30363d;
+  --border-input: #30363d;
+
+  --sidebar-bg:     #0d1117;
+  --sidebar-hover:  rgba(255,255,255,0.06);
+  --sidebar-text:   rgba(255,255,255,0.75);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* ─────────────────────────────────────────
+   Base
+───────────────────────────────────────── */
 body {
-  background: var(--background);
-  color: #111111;
-  font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #ffffff;
-    --foreground: #111111;
-  }
+/* Placeholder — always visible */
+::placeholder { color: var(--fg-subtle) !important; opacity: 1 !important; }
+
+/* ─────────────────────────────────────────
+   Dark mode Tailwind overrides
+───────────────────────────────────────── */
+html.dark .bg-white          { background-color: var(--bg-card)  !important; }
+html.dark .bg-gray-50        { background-color: var(--bg-muted) !important; }
+html.dark .bg-gray-100       { background-color: var(--bg-muted) !important; }
+
+html.dark .text-gray-900     { color: var(--fg)       !important; }
+html.dark .text-gray-800     { color: var(--fg)       !important; }
+html.dark .text-gray-700     { color: var(--fg-2)     !important; }
+html.dark .text-gray-600     { color: var(--fg-muted) !important; }
+html.dark .text-gray-500     { color: var(--fg-subtle)!important; }
+
+html.dark .border-gray-50,
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300   { border-color: var(--border) !important; }
+html.dark .divide-gray-50 > * + * { border-color: var(--border) !important; }
+
+/* Inputs / Select */
+html.dark input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: var(--bg-input) !important;
+  color: var(--fg) !important;
+  border-color: var(--border-input) !important;
 }
+
+/* Table head */
+html.dark thead,
+html.dark .bg-gray-50 { background-color: var(--bg-muted) !important; }
+
+/* hover rows */
+html.dark .hover\:bg-gray-50:hover { background-color: rgba(255,255,255,0.03) !important; }

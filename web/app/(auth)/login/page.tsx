@@ -18,54 +18,94 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-      <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">공사판</h1>
-        <p className="text-sm text-gray-500 mt-1">건설현장 통합 관리</p>
+    <div className="min-h-screen flex">
+      {/* Left: Brand panel */}
+      <div className="hidden lg:flex lg:w-1/2 bg-[#1B2B4D] flex-col justify-between p-12">
+        <div>
+          <span className="text-2xl font-black text-white tracking-tight">공사판</span>
+        </div>
+        <div>
+          <h2 className="text-4xl font-black text-white leading-tight mb-6">
+            현장 정산의<br />
+            <span className="text-[#E8621A]">새로운 판</span>
+          </h2>
+          <p className="text-white/70 text-base leading-relaxed mb-10">
+            건설 현장의 노무와 자재 기록을<br />
+            즉시 정산 가능한 데이터로 전환합니다.
+          </p>
+          <ul className="space-y-4">
+            {[
+              '노무비·자재비 통합 원가 관리',
+              '자동 급여 정산 및 지급 내역',
+              '현장별 비용 구조 실시간 파악',
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-3 text-white/80 text-sm">
+                <span className="w-5 h-5 rounded-full bg-[#E8621A] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">✓</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="text-white/30 text-xs">© 2026 공사판. All rights reserved.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div className="bg-red-50 text-red-600 text-sm rounded-lg px-4 py-3">
-            {error}
+      {/* Right: Form panel */}
+      <div className="flex-1 flex items-center justify-center p-8 bg-[var(--bg)]">
+        <div className="w-full max-w-sm">
+          {/* Mobile logo */}
+          <div className="lg:hidden mb-8 text-center">
+            <span className="text-2xl font-black text-[#1B2B4D]">공사판</span>
           </div>
-        )}
-        <div>
-          <label className="block text-sm font-medium text-gray-900 mb-1 font-semibold">이메일</label>
-          <input
-            type="email"
-            required
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="admin@company.com"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-900 mb-1 font-semibold">비밀번호</label>
-          <input
-            type="password"
-            required
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={login.isPending}
-          className="w-full bg-blue-600 text-white rounded-lg py-2.5 text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
-        >
-          {login.isPending ? '로그인 중...' : '로그인'}
-        </button>
-      </form>
 
-      <p className="mt-6 text-center text-sm text-gray-500">
-        계정이 없으신가요?{' '}
-        <Link href="/register" className="text-blue-600 font-medium hover:underline">
-          회사 등록
-        </Link>
-      </p>
+          <h1 className="text-2xl font-black text-[var(--fg)] mb-1">로그인</h1>
+          <p className="text-sm text-[var(--fg-subtle)] mb-8">계정에 접속하여 현장을 관리하세요.</p>
+
+          {error && (
+            <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label className="block text-sm font-semibold text-[var(--fg)] mb-2">이메일</label>
+              <input
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className="w-full border border-[var(--border-input)] rounded-xl px-4 py-3 text-sm bg-[var(--bg-input)] text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[#E8621A] focus:border-transparent transition-all"
+                placeholder="admin@company.com"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-[var(--fg)] mb-2">비밀번호</label>
+              <input
+                type="password"
+                required
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="w-full border border-[var(--border-input)] rounded-xl px-4 py-3 text-sm bg-[var(--bg-input)] text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[#E8621A] focus:border-transparent transition-all"
+                placeholder="••••••••"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={login.isPending}
+              className="w-full bg-[#E8621A] hover:bg-[#d0561a] text-white rounded-xl py-3 text-sm font-bold transition-colors disabled:opacity-50 shadow-md"
+            >
+              {login.isPending ? '로그인 중...' : '로그인'}
+            </button>
+          </form>
+
+          <p className="mt-8 text-center text-sm text-[var(--fg-subtle)]">
+            계정이 없으신가요?{' '}
+            <Link href="/register" className="text-[#E8621A] font-semibold hover:underline">
+              무료로 시작하기
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
