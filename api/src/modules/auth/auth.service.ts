@@ -16,6 +16,12 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
+  private generateSlug(base: string): string {
+    const cleaned = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const suffix = Date.now().toString(36);
+    return cleaned.length >= 2 ? `${cleaned}-${suffix}` : `company-${suffix}`;
+  }
+
   async register(dto: RegisterDto) {
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email },
@@ -24,19 +30,14 @@ export class AuthService {
       throw new ConflictException('이미 사용 중인 이메일입니다.');
     }
 
-    const existingTenant = await this.prisma.tenant.findUnique({
-      where: { slug: dto.slug },
-    });
-    if (existingTenant) {
-      throw new ConflictException('이미 사용 중인 회사 슬러그입니다.');
-    }
+    const slug = this.generateSlug(dto.slug ?? dto.company_name);
 
     const password_hash = await bcrypt.hash(dto.password, 10);
 
     const tenant = await this.prisma.tenant.create({
       data: {
         name: dto.company_name,
-        slug: dto.slug,
+        slug,
         users: {
           create: {
             email: dto.email,

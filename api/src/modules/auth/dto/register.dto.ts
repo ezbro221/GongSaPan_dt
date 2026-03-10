@@ -1,18 +1,18 @@
-import { IsEmail, IsString, MinLength, MaxLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, MinLength, MaxLength } from 'class-validator';
 
 export class RegisterDto {
   @IsString()
-  @MinLength(2)
+  @MinLength(1)
   @MaxLength(100)
   company_name: string;
 
+  @IsOptional()
   @IsString()
-  @MinLength(2)
   @MaxLength(100)
-  slug: string;
+  slug?: string;
 
   @IsString()
-  @MinLength(2)
+  @MinLength(1)
   @MaxLength(100)
   name: string;
 
@@ -20,6 +20,6 @@ export class RegisterDto {
   email: string;
 
   @IsString()
-  @MinLength(8)
+  @MinLength(6)
   password: string;
 }
