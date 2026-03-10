@@ -1,0 +1,99 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { CreateWorkerDto } from './dto/create-worker.dto';
+import { UpdateWorkerDto } from './dto/update-worker.dto';
+
+@Injectable()
+export class WorkersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(tenantId: string, tradeType?: string) {
+    return this.prisma.worker.findMany({
+      where: {
+        tenant_id: tenantId,
+        is_active: true,
+        ...(tradeType && { trade_type: tradeType }),
+      },
+      include: {
+        _count: { select: { site_workers: { where: { is_active: true } } } },
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async findOne(tenantId: string, workerId: string) {
+    const worker = await this.prisma.worker.findFirst({
+      where: { id: workerId, tenant_id: tenantId },
+      include: {
+        site_workers: {
+          where: { is_active: true },
+          include: {
+            site: { select: { id: true, name: true, status: true } },
+          },
+        },
+      },
+    });
+    if (!worker) throw new NotFoundException('작업자를 찾을 수 없습니다.');
+    return worker;
+  }
+
+  async create(tenantId: string, dto: CreateWorkerDto) {
+    return this.prisma.worker.create({
+      data: {
+        tenant_id:    tenantId,
+        name:         dto.name,
+        phone:        dto.phone,
+        trade_type:   dto.trade_type,
+        daily_wage:   dto.daily_wage,
+        bank_name:    dto.bank_name,
+        bank_account: dto.bank_account,
+      },
+    });
+  }
+
+  async update(tenantId: string, workerId: string, dto: UpdateWorkerDto) {
+    await this.findOne(tenantId, workerId);
+    return this.prisma.worker.update({
+      where: { id: workerId },
+      data: {
+        ...(dto.name         && { name: dto.name }),
+        ...(dto.phone        && { phone: dto.phone }),
+        ...(dto.trade_type   && { trade_type: dto.trade_type }),
+        ...(dto.daily_wage   && { daily_wage: dto.daily_wage }),
+        ...(dto.bank_name    && { bank_name: dto.bank_name }),
+        ...(dto.bank_account && { bank_account: dto.bank_account }),
+      },
+    });
+  }
+
+  async remove(tenantId: string, workerId: string) {
+    await this.findOne(tenantId, workerId);
+    return this.prisma.worker.update({
+      where: { id: workerId },
+      data: { is_active: false },
+    });
+  }
+
+  // 작업자가 배정된 현장 목록
+  async getSites(tenantId: string, workerId: string) {
+    await this.findOne(tenantId, workerId);
+    return this.prisma.siteWorker.findMany({
+      where: { worker_id: workerId, tenant_id: tenantId, is_active: true },
+      include: {
+        site: { select: { id: true, name: true, status: true, start_date: true, end_date: true } },
+      },
+      orderBy: { assigned_date: 'desc' },
+    });
+  }
+
+  // 직종 목록 (필터용)
+  async getTradeTypes(tenantId: string) {
+    const results = await this.prisma.worker.findMany({
+      where: { tenant_id: tenantId, is_active: true, trade_type: { not: null } },
+      select: { trade_type: true },
+      distinct: ['trade_type'],
+      orderBy: { trade_type: 'asc' },
+    });
+    return results.map((r) => r.trade_type).filter(Boolean);
+  }
+}

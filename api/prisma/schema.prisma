@@ -1,0 +1,335 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Plan {
+  FREE
+  BASIC
+  PRO
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MANAGER
+  VIEWER
+}
+
+enum SiteStatus {
+  PLANNING
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum PayrollStatus {
+  DRAFT
+  CONFIRMED
+  PAID
+}
+
+// ============================================================
+// TENANTS
+// ============================================================
+
+model Tenant {
+  id        String  @id @default(uuid())
+  name      String
+  slug      String  @unique
+  plan      Plan    @default(FREE)
+  is_active Boolean @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  users                 User[]
+  sites                 Site[]
+  workers               Worker[]
+  attendance_code_rules AttendanceCodeRule[]
+  suppliers             Supplier[]
+  payroll_periods       PayrollPeriod[]
+
+  @@map("tenants")
+}
+
+// ============================================================
+// USERS
+// ============================================================
+
+model User {
+  id            String   @id @default(uuid())
+  tenant_id     String
+  email         String   @unique
+  password_hash String
+  name          String
+  role          UserRole @default(MANAGER)
+  is_active     Boolean  @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenant_id], references: [id])
+
+  created_sites      Site[]             @relation("SiteCreatedBy")
+  attendance_records AttendanceRecord[] @relation("AttendanceRecordedBy")
+  material_entries   MaterialEntry[]    @relation("MaterialRecordedBy")
+  confirmed_payrolls PayrollPeriod[]    @relation("PayrollConfirmedBy")
+
+  @@index([tenant_id])
+  @@map("users")
+}
+
+// ============================================================
+// SITES
+// ============================================================
+
+model Site {
+  id         String     @id @default(uuid())
+  tenant_id  String
+  name       String
+  address    String?
+  start_date DateTime?  @db.Date
+  end_date   DateTime?  @db.Date
+  status     SiteStatus @default(PLANNING)
+  created_by String
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  tenant  Tenant @relation(fields: [tenant_id], references: [id])
+  creator User   @relation("SiteCreatedBy", fields: [created_by], references: [id])
+
+  site_workers       SiteWorker[]
+  attendance_records AttendanceRecord[]
+  material_entries   MaterialEntry[]
+
+  @@index([tenant_id])
+  @@index([tenant_id, status])
+  @@map("sites")
+}
+
+// ============================================================
+// WORKERS
+// ============================================================
+
+model Worker {
+  id           String  @id @default(uuid())
+  tenant_id    String
+  name         String
+  phone        String?
+  trade_type   String?
+  daily_wage   Decimal @db.Decimal(12, 2)
+  bank_name    String?
+  bank_account String?
+  is_active    Boolean @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenant_id], references: [id])
+
+  site_workers       SiteWorker[]
+  attendance_records AttendanceRecord[]
+  payroll_items      PayrollItem[]
+
+  @@index([tenant_id])
+  @@index([tenant_id, trade_type])
+  @@map("workers")
+}
+
+// ============================================================
+// SITE_WORKERS — M:N 중간 테이블
+// ============================================================
+
+model SiteWorker {
+  id                  String   @id @default(uuid())
+  tenant_id           String
+  site_id             String
+  worker_id           String
+  assigned_date       DateTime @db.Date
+  daily_wage_override Decimal? @db.Decimal(12, 2)
+  is_active           Boolean  @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  site   Site   @relation(fields: [site_id], references: [id])
+  worker Worker @relation(fields: [worker_id], references: [id])
+
+  @@index([tenant_id, site_id])
+  @@index([tenant_id, worker_id])
+  @@map("site_workers")
+}
+
+// ============================================================
+// ATTENDANCE CODE RULES — 테넌트별 가중치 설정
+// ============================================================
+
+model AttendanceCodeRule {
+  id          String  @id @default(uuid())
+  tenant_id   String
+  code        String
+  label       String
+  weight      Decimal @db.Decimal(4, 2)
+  description String?
+  is_active   Boolean @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenant_id], references: [id])
+
+  @@unique([tenant_id, code])
+  @@index([tenant_id])
+  @@map("attendance_code_rules")
+}
+
+// ============================================================
+// ATTENDANCE RECORDS
+// ============================================================
+
+model AttendanceRecord {
+  id              String   @id @default(uuid())
+  tenant_id       String
+  site_id         String
+  worker_id       String
+  work_date       DateTime @db.Date
+  attendance_code String
+  weight          Decimal  @db.Decimal(4, 2)
+  note            String?
+  recorded_by     String
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  site     Site   @relation(fields: [site_id], references: [id])
+  worker   Worker @relation(fields: [worker_id], references: [id])
+  recorder User   @relation("AttendanceRecordedBy", fields: [recorded_by], references: [id])
+
+  @@unique([site_id, worker_id, work_date])
+  @@index([tenant_id, worker_id, work_date])
+  @@index([tenant_id, site_id, work_date])
+  @@map("attendance_records")
+}
+
+// ============================================================
+// PAYROLL PERIODS
+// ============================================================
+
+model PayrollPeriod {
+  id           String        @id @default(uuid())
+  tenant_id    String
+  period_start DateTime      @db.Date
+  period_end   DateTime      @db.Date
+  status       PayrollStatus @default(DRAFT)
+  total_supply Decimal?      @db.Decimal(14, 2)
+  total_tax    Decimal?      @db.Decimal(14, 2)
+  total_net    Decimal?      @db.Decimal(14, 2)
+  confirmed_by String?
+  confirmed_at DateTime?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  tenant        Tenant        @relation(fields: [tenant_id], references: [id])
+  confirmer     User?         @relation("PayrollConfirmedBy", fields: [confirmed_by], references: [id])
+  payroll_items PayrollItem[]
+
+  @@unique([tenant_id, period_start, period_end])
+  @@index([tenant_id, status])
+  @@map("payroll_periods")
+}
+
+// ============================================================
+// PAYROLL ITEMS
+// ============================================================
+
+model PayrollItem {
+  id                String  @id @default(uuid())
+  tenant_id         String
+  payroll_period_id String
+  worker_id         String
+  weight_sum        Decimal @db.Decimal(8, 2)
+  daily_wage        Decimal @db.Decimal(12, 2)
+  supply_amount     Decimal @db.Decimal(14, 2)
+  tax_rate          Decimal @db.Decimal(5, 4) @default(0.0330)
+  tax_amount        Decimal @db.Decimal(14, 2)
+  net_payment       Decimal @db.Decimal(14, 2)
+  weight_detail     Json?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  payroll_period PayrollPeriod @relation(fields: [payroll_period_id], references: [id])
+  worker         Worker        @relation(fields: [worker_id], references: [id])
+
+  @@unique([payroll_period_id, worker_id])
+  @@index([tenant_id, payroll_period_id])
+  @@index([tenant_id, worker_id])
+  @@map("payroll_items")
+}
+
+// ============================================================
+// SUPPLIERS
+// ============================================================
+
+model Supplier {
+  id              String  @id @default(uuid())
+  tenant_id       String
+  name            String
+  contact_name    String?
+  phone           String?
+  business_number String?
+  is_active       Boolean @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  tenant           Tenant          @relation(fields: [tenant_id], references: [id])
+  material_entries MaterialEntry[]
+
+  @@index([tenant_id])
+  @@map("suppliers")
+}
+
+// ============================================================
+// MATERIAL ENTRIES
+// ============================================================
+
+model MaterialEntry {
+  id            String   @id @default(uuid())
+  tenant_id     String
+  site_id       String
+  supplier_id   String?
+  material_name String
+  unit          String?
+  quantity      Decimal  @db.Decimal(10, 2)
+  unit_price    Decimal  @db.Decimal(12, 2)
+  supply_amount Decimal  @db.Decimal(14, 2)
+  tax_rate      Decimal  @db.Decimal(5, 4) @default(0.1000)
+  tax_amount    Decimal  @db.Decimal(14, 2)
+  total_amount  Decimal  @db.Decimal(14, 2)
+  entry_date    DateTime @db.Date
+  note          String?
+  recorded_by   String
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  site     Site      @relation(fields: [site_id], references: [id])
+  supplier Supplier? @relation(fields: [supplier_id], references: [id])
+  recorder User      @relation("MaterialRecordedBy", fields: [recorded_by], references: [id])
+
+  @@index([tenant_id, site_id])
+  @@index([tenant_id, site_id, entry_date])
+  @@map("material_entries")
+}

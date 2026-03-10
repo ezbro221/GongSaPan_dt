@@ -1,0 +1,118 @@
+import {
+  Injectable,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+import { PrismaService } from '../../prisma/prisma.service';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  async register(dto: RegisterDto) {
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+    if (existingUser) {
+      throw new ConflictException('이미 사용 중인 이메일입니다.');
+    }
+
+    const existingTenant = await this.prisma.tenant.findUnique({
+      where: { slug: dto.slug },
+    });
+    if (existingTenant) {
+      throw new ConflictException('이미 사용 중인 회사 슬러그입니다.');
+    }
+
+    const password_hash = await bcrypt.hash(dto.password, 10);
+
+    const tenant = await this.prisma.tenant.create({
+      data: {
+        name: dto.company_name,
+        slug: dto.slug,
+        users: {
+          create: {
+            email: dto.email,
+            password_hash,
+            name: dto.name,
+            role: 'OWNER',
+          },
+        },
+        attendance_code_rules: {
+          createMany: {
+            data: [
+              { code: 'D', label: '정일',   weight: 1.0 },
+              { code: 'A', label: '오전반', weight: 0.5 },
+              { code: 'F', label: '연장',   weight: 1.5 },
+              { code: 'N', label: '야간',   weight: 2.0 },
+            ],
+          },
+        },
+      },
+      include: { users: true },
+    });
+
+    const user = tenant.users[0];
+    const token = this.issueToken(user.id, tenant.id, user.role, user.email);
+
+    return { access_token: token, user: this.formatUser(user, tenant) };
+  }
+
+  async login(dto: LoginDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+      include: { tenant: true },
+    });
+
+    if (!user || !user.is_active) {
+      throw new UnauthorizedException('이메일 또는 비밀번호가 올바르지 않습니다.');
+    }
+
+    const isMatch = await bcrypt.compare(dto.password, user.password_hash);
+    if (!isMatch) {
+      throw new UnauthorizedException('이메일 또는 비밀번호가 올바르지 않습니다.');
+    }
+
+    const token = this.issueToken(user.id, user.tenant_id, user.role, user.email);
+    return { access_token: token, user: this.formatUser(user, user.tenant) };
+  }
+
+  async me(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { tenant: true },
+    });
+    if (!user) throw new UnauthorizedException();
+    return this.formatUser(user, user.tenant);
+  }
+
+  private issueToken(userId: string, tenantId: string, role: string, email: string) {
+    return this.jwtService.sign({
+      sub:       userId,
+      tenant_id: tenantId,
+      role,
+      email,
+    });
+  }
+
+  private formatUser(user: any, tenant: any) {
+    return {
+      id:    user.id,
+      name:  user.name,
+      email: user.email,
+      role:  user.role,
+      tenant: {
+        id:   tenant.id,
+        name: tenant.name,
+        slug: tenant.slug,
+      },
+    };
+  }
+}
