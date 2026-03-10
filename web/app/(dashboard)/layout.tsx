@@ -16,13 +16,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [user, isLoading, router]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-500 text-sm">로딩 중...</div>
-      </div>
-    );
-  }
+  if (isLoading) return null;
 
   if (!user) return null;
 
