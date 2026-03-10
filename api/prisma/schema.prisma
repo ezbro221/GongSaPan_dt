@@ -33,6 +33,7 @@ enum SiteStatus {
 
 enum PayrollStatus {
   DRAFT
+  CALCULATED
   CONFIRMED
   PAID
 }

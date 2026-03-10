@@ -257,6 +257,7 @@ export class PayrollService {
       this.prisma.payrollPeriod.update({
         where: { id: periodId },
         data: {
+          status:       'CALCULATED',
           total_supply: totalSupply,
           total_tax:    totalTax,
           total_net:    totalNet,
@@ -278,6 +279,7 @@ export class PayrollService {
     });
     if (!period) throw new NotFoundException('급여 기간을 찾을 수 없습니다.');
     if (period.status === 'CONFIRMED') throw new ConflictException('이미 확정된 급여입니다.');
+    if (period.status === 'DRAFT') throw new BadRequestException('먼저 급여를 계산해주세요.');
     if (period._count.payroll_items === 0) {
       throw new BadRequestException('먼저 급여를 계산해주세요.');
     }

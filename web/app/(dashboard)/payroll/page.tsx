@@ -1,0 +1,147 @@
+'use client';
+
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import api from '@/lib/api';
+import { formatNumber } from '@/lib/utils';
+import type { PayrollPeriod } from '@/types';
+
+const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
+const STATUS_COLOR: Record<string, string> = {
+  DRAFT: 'bg-gray-100 text-gray-600',
+  CALCULATED: 'bg-blue-100 text-blue-700',
+  CONFIRMED: 'bg-green-100 text-green-700',
+};
+
+export default function PayrollPage() {
+  const qc = useQueryClient();
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ period_start: '', period_end: '' });
+
+  const { data: periods = [], isLoading } = useQuery<PayrollPeriod[]>({
+    queryKey: ['payrolls'],
+    queryFn: () => api.get('/payroll/periods').then((r) => r.data),
+  });
+
+  const create = useMutation({
+    mutationFn: (data: typeof form) => api.post('/payroll/periods', data).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['payrolls'] });
+      setShowForm(false);
+      setForm({ period_start: '', period_end: '' });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    create.mutate(form);
+  };
+
+  return (
+    <div className="p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-xl font-bold text-gray-900">급여 관리</h1>
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700"
+        >
+          + 급여 기간 생성
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="bg-white border border-gray-100 rounded-xl p-5 mb-6">
+          <h2 className="font-semibold text-gray-800 mb-4">급여 기간 생성</h2>
+          <form onSubmit={handleSubmit} className="flex gap-4 items-end">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">시작일</label>
+              <input
+                type="date"
+                required
+                value={form.period_start}
+                onChange={(e) => setForm({ ...form, period_start: e.target.value })}
+                className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">종료일</label>
+              <input
+                type="date"
+                required
+                value={form.period_end}
+                onChange={(e) => setForm({ ...form, period_end: e.target.value })}
+                className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={create.isPending}
+              className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            >
+              {create.isPending ? '생성 중...' : '생성'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+            >
+              취소
+            </button>
+          </form>
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="text-sm text-gray-400 py-8 text-center">로딩 중...</div>
+      ) : periods.length === 0 ? (
+        <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
+          <p className="text-gray-400 text-sm">급여 기간이 없습니다.</p>
+        </div>
+      ) : (
+        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 border-b border-gray-100">
+              <tr>
+                <th className="text-left px-4 py-3 font-medium text-gray-600">기간</th>
+                <th className="text-left px-4 py-3 font-medium text-gray-600">상태</th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600">공급가합계</th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600">세금합계</th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600">실지급합계</th>
+                <th className="px-4 py-3"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {periods.map((p) => (
+                <tr key={p.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-medium">
+                    {p.period_start.slice(0, 10)} ~ {p.period_end.slice(0, 10)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLOR[p.status]}`}>
+                      {STATUS_LABEL[p.status]}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right text-gray-600">
+                    {p.total_supply ? formatNumber(Number(p.total_supply)) + '원' : '-'}
+                  </td>
+                  <td className="px-4 py-3 text-right text-gray-600">
+                    {p.total_tax ? formatNumber(Number(p.total_tax)) + '원' : '-'}
+                  </td>
+                  <td className="px-4 py-3 text-right font-semibold">
+                    {p.total_net ? formatNumber(Number(p.total_net)) + '원' : '-'}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link href={`/payroll/${p.id}`} className="text-blue-600 text-xs hover:underline">
+                      상세 →
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
