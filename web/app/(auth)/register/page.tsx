@@ -46,47 +46,47 @@ export default function RegisterPage() {
           <div className="bg-red-50 text-red-600 text-sm rounded-lg px-4 py-3">{error}</div>
         )}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">회사명</label>
+          <label className="block text-sm font-semibold text-gray-900 mb-1">회사명</label>
           <input
             type="text"
             required
             value={form.company_name}
             onChange={(e) => handleCompanyName(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="(주)삼성건설"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">담당자 이름</label>
+          <label className="block text-sm font-semibold text-gray-900 mb-1">담당자 이름</label>
           <input
             type="text"
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="홍길동"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">이메일</label>
+          <label className="block text-sm font-semibold text-gray-900 mb-1">이메일</label>
           <input
             type="email"
             required
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="admin@company.com"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">비밀번호</label>
+          <label className="block text-sm font-semibold text-gray-900 mb-1">비밀번호</label>
           <input
             type="password"
             required
             minLength={6}
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
         <button
