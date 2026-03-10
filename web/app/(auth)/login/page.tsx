@@ -1,18 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
+
+const SAVED_EMAIL_KEY = 'gongsa_saved_email';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const [form, setForm] = useState({ email: '', password: '' });
+  const [saveEmail, setSaveEmail] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const saved = localStorage.getItem(SAVED_EMAIL_KEY);
+    if (saved) {
+      setForm((f) => ({ ...f, email: saved }));
+      setSaveEmail(true);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    login.mutate(form, {
+    if (saveEmail) {
+      localStorage.setItem(SAVED_EMAIL_KEY, form.email);
+    } else {
+      localStorage.removeItem(SAVED_EMAIL_KEY);
+    }
+    login.mutate({ ...form, rememberMe }, {
       onError: () => setError('이메일 또는 비밀번호가 올바르지 않습니다.'),
     });
   };
@@ -52,7 +69,6 @@ export default function LoginPage() {
       {/* Right: Form panel */}
       <div className="flex-1 flex items-center justify-center p-8 bg-[var(--bg)]">
         <div className="w-full max-w-sm">
-          {/* Mobile logo */}
           <div className="lg:hidden mb-8 text-center">
             <span className="text-2xl font-black text-[#1B2B4D]">공사판</span>
           </div>
@@ -89,6 +105,29 @@ export default function LoginPage() {
                 placeholder="••••••••"
               />
             </div>
+
+            {/* Checkboxes */}
+            <div className="flex items-center justify-between text-sm">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={saveEmail}
+                  onChange={(e) => setSaveEmail(e.target.checked)}
+                  className="w-4 h-4 rounded accent-[#E8621A]"
+                />
+                <span className="text-[var(--fg-muted)]">아이디 저장</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="w-4 h-4 rounded accent-[#E8621A]"
+                />
+                <span className="text-[var(--fg-muted)]">로그인 유지</span>
+              </label>
+            </div>
+
             <button
               type="submit"
               disabled={login.isPending}

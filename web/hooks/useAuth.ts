@@ -18,8 +18,19 @@ export function useAuth() {
   });
 
   const login = useMutation({
-    mutationFn: (data: { email: string; password: string }) =>
-      api.post<AuthResponse>('/auth/login', data).then((r) => r.data),
+    mutationFn: ({ email, password, rememberMe: _r }: { email: string; password: string; rememberMe?: boolean }) =>
+      api.post<AuthResponse>('/auth/login', { email, password }).then((r) => r.data),
+    onSuccess: (data, variables) => {
+      const expires = variables.rememberMe ? 30 : 1;
+      Cookies.set('token', data.access_token, { expires });
+      qc.setQueryData(['me'], data.user);
+      router.push('/dashboard');
+    },
+  });
+
+  const register = useMutation({
+    mutationFn: (data: { company_name: string; name: string; email: string; password: string }) =>
+      api.post<AuthResponse>('/auth/register', data).then((r) => r.data),
     onSuccess: (data) => {
       Cookies.set('token', data.access_token, { expires: 7 });
       qc.setQueryData(['me'], data.user);
@@ -27,14 +38,11 @@ export function useAuth() {
     },
   });
 
-  const register = useMutation({
-    mutationFn: (data: {
-      company_name: string; slug: string; name: string; email: string; password: string;
-    }) => api.post<AuthResponse>('/auth/register', data).then((r) => r.data),
+  const updateProfile = useMutation({
+    mutationFn: (data: { name?: string; current_password?: string; password?: string }) =>
+      api.patch<User>('/auth/me', data).then((r) => r.data),
     onSuccess: (data) => {
-      Cookies.set('token', data.access_token, { expires: 7 });
-      qc.setQueryData(['me'], data.user);
-      router.push('/dashboard');
+      qc.setQueryData(['me'], data);
     },
   });
 
@@ -44,5 +52,5 @@ export function useAuth() {
     router.push('/login');
   };
 
-  return { user, isLoading, login, register, logout };
+  return { user, isLoading, login, register, updateProfile, logout };
 }

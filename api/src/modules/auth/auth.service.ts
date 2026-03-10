@@ -2,12 +2,14 @@ import {
   Injectable,
   ConflictException,
   UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Injectable()
 export class AuthService {
@@ -83,6 +85,27 @@ export class AuthService {
 
     const token = this.issueToken(user.id, user.tenant_id, user.role, user.email);
     return { access_token: token, user: this.formatUser(user, user.tenant) };
+  }
+
+  async updateMe(userId: string, dto: UpdateProfileDto) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException();
+
+    const updates: { name?: string; password_hash?: string } = {};
+    if (dto.name) updates.name = dto.name;
+    if (dto.password) {
+      if (!dto.current_password) throw new BadRequestException('현재 비밀번호를 입력하세요.');
+      const isMatch = await bcrypt.compare(dto.current_password, user.password_hash);
+      if (!isMatch) throw new BadRequestException('현재 비밀번호가 올바르지 않습니다.');
+      updates.password_hash = await bcrypt.hash(dto.password, 10);
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: updates,
+      include: { tenant: true },
+    });
+    return this.formatUser(updated, updated.tenant);
   }
 
   async me(userId: string) {
