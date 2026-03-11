@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsDateString, IsNumberString, MinLength } from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsNumberString, IsIn, MinLength } from 'class-validator';
 
 export class CreateSiteDto {
   @IsString()
@@ -20,4 +20,8 @@ export class CreateSiteDto {
   @IsOptional()
   @IsNumberString()
   contract_amount?: string;
+
+  @IsOptional()
+  @IsIn(['PLANNING', 'ACTIVE', 'PAUSED', 'COMPLETED'])
+  status?: string;
 }

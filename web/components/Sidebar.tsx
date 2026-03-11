@@ -26,7 +26,9 @@ export default function Sidebar() {
     >
       {/* Logo */}
       <div className="px-5 py-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-        <div className="text-lg font-black tracking-tight text-white">공사판</div>
+        <Link href="/dashboard" className="block text-lg font-black tracking-tight text-white hover:opacity-80 transition-opacity">
+          공사판
+        </Link>
         <div className="text-xs mt-0.5 truncate" style={{ color: 'rgba(255,255,255,0.5)' }}>
           {user?.tenant?.name}
         </div>

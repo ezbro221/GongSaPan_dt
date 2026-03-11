@@ -42,6 +42,7 @@ export default function SitesPage() {
       if (data.start_date) payload.start_date = data.start_date;
       if (data.end_date) payload.end_date = data.end_date;
       if (data.contract_amount) payload.contract_amount = data.contract_amount;
+      if (data.status) payload.status = data.status;
       return api.post('/sites', payload).then((r) => r.data);
     },
     onSuccess: () => {
@@ -185,20 +186,18 @@ export default function SitesPage() {
                 placeholder="100000000"
               />
             </div>
-            {editingSite && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">상태</label>
-                <select
-                  value={form.status}
-                  onChange={(e) => setForm({ ...form, status: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  {ALL_STATUSES.map((s) => (
-                    <option key={s} value={s}>{STATUS_LABEL[s]}</option>
-                  ))}
-                </select>
-              </div>
-            )}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">상태</label>
+              <select
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value })}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {ALL_STATUSES.map((s) => (
+                  <option key={s} value={s}>{STATUS_LABEL[s]}</option>
+                ))}
+              </select>
+            </div>
             <div className="col-span-2 flex gap-2 justify-end">
               <button
                 type="button"

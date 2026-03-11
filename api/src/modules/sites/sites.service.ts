@@ -57,6 +57,7 @@ export class SitesService {
         start_date:      dto.start_date      ? new Date(dto.start_date) : undefined,
         end_date:        dto.end_date        ? new Date(dto.end_date)   : undefined,
         contract_amount: dto.contract_amount ?? undefined,
+        ...(dto.status && { status: dto.status as any }),
       },
     });
   }

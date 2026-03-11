@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
 import type { Site, Supplier, MaterialEntry } from '@/types';
@@ -20,6 +21,10 @@ export default function MaterialsPage() {
   });
   const [nameDropdownOpen, setNameDropdownOpen] = useState(false);
   const nameRef = useRef<HTMLDivElement>(null);
+
+  /* Supplier costs date range */
+  const [costFrom, setCostFrom] = useState('');
+  const [costTo, setCostTo] = useState('');
 
   /* Suppliers state */
   const [supplierForm, setSupplierForm] = useState({ name: '', contact_name: '', phone: '', business_number: '' });
@@ -42,10 +47,12 @@ export default function MaterialsPage() {
       api.get('/materials', { params: filterSite ? { site_id: filterSite } : undefined }).then((r) => r.data),
   });
 
-  // 자재명 자동완성: 전체 자재 목록(필터 없이)에서 수집
+  // 자재명 자동완성 + 공급업체별 비용: 날짜 범위 적용 또는 전체
   const { data: allMaterials = [] } = useQuery<MaterialEntry[]>({
-    queryKey: ['materials', ''],
-    queryFn: () => api.get('/materials').then((r) => r.data),
+    queryKey: ['materials-all', costFrom, costTo],
+    queryFn: () => api.get('/materials', {
+      params: (costFrom || costTo) ? { from: costFrom || undefined, to: costTo || undefined } : undefined,
+    }).then((r) => r.data),
   });
   const materialNames = Array.from(new Set(allMaterials.map((m) => m.material_name))).sort();
   const filteredNames = form.material_name
@@ -128,11 +135,11 @@ export default function MaterialsPage() {
   const siteOptions = sites.map((s) => ({ value: s.id, label: s.name }));
   const supplierOptions = suppliers.map((s) => ({ value: s.id, label: s.name }));
 
-  // 공급업체별 비용 집계 (전체 자재 기준)
-  const supplierCosts = allMaterials.reduce<Record<string, { name: string; supply: number; total: number; count: number }>>((acc, m) => {
+  // 공급업체별 비용 집계
+  const supplierCosts = allMaterials.reduce<Record<string, { id: string; name: string; supply: number; total: number; count: number }>>((acc, m) => {
     const key = m.supplier?.id || '__none__';
     const name = m.supplier?.name || '(미지정)';
-    if (!acc[key]) acc[key] = { name, supply: 0, total: 0, count: 0 };
+    if (!acc[key]) acc[key] = { id: m.supplier?.id || '', name, supply: 0, total: 0, count: 0 };
     acc[key].supply += Number(m.supply_amount);
     acc[key].total += Number(m.total_amount);
     acc[key].count += 1;
@@ -493,6 +500,32 @@ export default function MaterialsPage() {
 
       {tab === 'supplier-costs' && (
         <div>
+          {/* 날짜 필터 */}
+          <div className="flex items-center gap-3 mb-5">
+            <span className="text-sm text-gray-700">기간:</span>
+            <input
+              type="date"
+              value={costFrom}
+              onChange={(e) => setCostFrom(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+            />
+            <span className="text-gray-400">~</span>
+            <input
+              type="date"
+              value={costTo}
+              onChange={(e) => setCostTo(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+            />
+            {(costFrom || costTo) && (
+              <button
+                onClick={() => { setCostFrom(''); setCostTo(''); }}
+                className="text-xs text-gray-500 hover:text-gray-800 underline"
+              >
+                초기화
+              </button>
+            )}
+          </div>
+
           {allMaterials.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
               <p className="text-gray-500 text-sm">자재비 기록이 없습니다.</p>
@@ -543,7 +576,18 @@ export default function MaterialsPage() {
                       const grandTotal = supplierCostList.reduce((s, c) => s + c.total, 0);
                       return supplierCostList.map((c) => (
                         <tr key={c.name} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 font-medium">{c.name}</td>
+                          <td className="px-4 py-3 font-medium">
+                            {c.id ? (
+                              <Link
+                                href={`/materials/suppliers/${c.id}${costFrom || costTo ? `?from=${costFrom}&to=${costTo}` : ''}`}
+                                className="text-blue-600 hover:underline"
+                              >
+                                {c.name}
+                              </Link>
+                            ) : (
+                              <span className="text-gray-500">{c.name}</span>
+                            )}
+                          </td>
                           <td className="px-4 py-3 text-right text-gray-700">{c.count}건</td>
                           <td className="px-4 py-3 text-right text-gray-700">{formatNumber(c.supply)}원</td>
                           <td className="px-4 py-3 text-right text-gray-500">{formatNumber(c.total - c.supply)}원</td>

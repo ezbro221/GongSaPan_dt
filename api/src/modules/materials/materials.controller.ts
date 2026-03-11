@@ -43,11 +43,12 @@ export class MaterialsController {
   @Get('materials')
   getMaterials(
     @CurrentUser() user: JwtPayload,
-    @Query('site_id') siteId?: string,
-    @Query('from')    from?: string,
-    @Query('to')      to?: string,
+    @Query('site_id')     siteId?: string,
+    @Query('from')        from?: string,
+    @Query('to')          to?: string,
+    @Query('supplier_id') supplierId?: string,
   ) {
-    return this.materialsService.getMaterials(user.tenant_id, siteId, from, to);
+    return this.materialsService.getMaterials(user.tenant_id, siteId, from, to, supplierId);
   }
 
   @Get('materials/summary')

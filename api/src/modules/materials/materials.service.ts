@@ -60,11 +60,12 @@ export class MaterialsService {
   // 자재비 기록
   // ============================================================
 
-  async getMaterials(tenantId: string, siteId?: string, from?: string, to?: string) {
+  async getMaterials(tenantId: string, siteId?: string, from?: string, to?: string, supplierId?: string) {
     return this.prisma.materialEntry.findMany({
       where: {
         tenant_id: tenantId,
-        ...(siteId && { site_id: siteId }),
+        ...(siteId     && { site_id:     siteId }),
+        ...(supplierId && { supplier_id: supplierId }),
         ...(from || to
           ? {
               entry_date: {
