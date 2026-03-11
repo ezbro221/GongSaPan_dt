@@ -6,11 +6,18 @@ import { useAuth } from '@/hooks/useAuth';
 export default function SettingsPage() {
   const { user, updateProfile } = useAuth();
   const [profileForm, setProfileForm] = useState({ name: '', current_password: '', password: '' });
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [profileMsg, setProfileMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const passwordMatch = !confirmPassword || profileForm.password === confirmPassword;
 
   const handleProfileSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setProfileMsg(null);
+    if (profileForm.password && profileForm.password !== confirmPassword) {
+      setProfileMsg({ type: 'err', text: '새 비밀번호가 일치하지 않습니다.' });
+      return;
+    }
     const payload: { name?: string; current_password?: string; password?: string } = {};
     if (profileForm.name) payload.name = profileForm.name;
     if (profileForm.password) {
@@ -21,6 +28,7 @@ export default function SettingsPage() {
       onSuccess: () => {
         setProfileMsg({ type: 'ok', text: '저장되었습니다.' });
         setProfileForm({ name: '', current_password: '', password: '' });
+        setConfirmPassword('');
       },
       onError: (err: unknown) => {
         const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
@@ -96,12 +104,27 @@ export default function SettingsPage() {
                     placeholder="새 비밀번호"
                   />
                 </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">새 비밀번호 확인</label>
+                  <input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className={`w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent ${
+                      !passwordMatch ? 'border-red-400 focus:ring-red-400' : 'border-gray-300 focus:ring-[#E8621A]'
+                    }`}
+                    placeholder="새 비밀번호 재입력"
+                  />
+                  {!passwordMatch && (
+                    <p className="mt-1 text-xs text-red-500">비밀번호가 일치하지 않습니다.</p>
+                  )}
+                </div>
               </div>
             </div>
 
             <button
               type="submit"
-              disabled={updateProfile.isPending || (!profileForm.name && !profileForm.password)}
+              disabled={updateProfile.isPending || (!profileForm.name && !profileForm.password) || (!!profileForm.password && !passwordMatch)}
               className="w-full py-2.5 text-white text-sm font-bold rounded-xl disabled:opacity-40 transition-colors"
               style={{ backgroundColor: '#E8621A' }}
             >

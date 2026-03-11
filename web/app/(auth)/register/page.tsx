@@ -12,11 +12,18 @@ export default function RegisterPage() {
     email: '',
     password: '',
   });
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+
+  const passwordMatch = !confirmPassword || form.password === confirmPassword;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (form.password !== confirmPassword) {
+      setError('비밀번호가 일치하지 않습니다.');
+      return;
+    }
     register.mutate(form, {
       onError: (err: unknown) => {
         const msg = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -121,9 +128,25 @@ export default function RegisterPage() {
                 placeholder="6자 이상 입력"
               />
             </div>
+            <div>
+              <label className="block text-sm font-semibold text-[var(--fg)] mb-2">비밀번호 확인</label>
+              <input
+                type="password"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className={`w-full border rounded-xl px-4 py-3 text-sm bg-[var(--bg-input)] text-[var(--fg)] focus:outline-none focus:ring-2 focus:border-transparent transition-all ${
+                  !passwordMatch ? 'border-red-400 focus:ring-red-400' : 'border-[var(--border-input)] focus:ring-[#E8621A]'
+                }`}
+                placeholder="비밀번호 재입력"
+              />
+              {!passwordMatch && (
+                <p className="mt-1 text-xs text-red-500">비밀번호가 일치하지 않습니다.</p>
+              )}
+            </div>
             <button
               type="submit"
-              disabled={register.isPending}
+              disabled={register.isPending || !passwordMatch || !confirmPassword}
               className="w-full bg-[#E8621A] hover:bg-[#d0561a] text-white rounded-xl py-3 text-sm font-bold transition-colors disabled:opacity-50 shadow-md mt-2"
             >
               {register.isPending ? '등록 중...' : '무료로 시작하기'}
