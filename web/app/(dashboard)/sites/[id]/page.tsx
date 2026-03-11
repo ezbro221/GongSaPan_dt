@@ -2,13 +2,15 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
-import type { Site, Worker } from '@/types';
+import { useSiteDetail } from '@/hooks/useSites';
+import { useWorkers } from '@/hooks/useWorkers';
 import { SearchableSelect } from '@/components/SearchableSelect';
 
+// ─── 상수 ────────────────────────────────────────────────
 const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', ON_HOLD: '보류' };
 const STATUS_COLOR: Record<string, string> = {
   PLANNING: 'bg-yellow-100 text-yellow-700',
@@ -19,23 +21,18 @@ const STATUS_COLOR: Record<string, string> = {
 
 type Tab = 'workers' | 'materials';
 
+// ─── 컴포넌트 ─────────────────────────────────────────────
 export default function SiteDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const qc = useQueryClient();
+
+  // UI 상태
   const [tab, setTab] = useState<Tab>('workers');
   const [showAssign, setShowAssign] = useState(false);
   const [assignForm, setAssignForm] = useState({ worker_id: '', daily_wage_override: '' });
 
-  const { data: site, isLoading } = useQuery<Site & { site_workers?: { worker: Worker; daily_wage_override: string | null; is_active: boolean }[] }>({
-    queryKey: ['site', id],
-    queryFn: () => api.get(`/sites/${id}`).then((r) => r.data),
-  });
-
-  const { data: allWorkers = [] } = useQuery<Worker[]>({
-    queryKey: ['workers'],
-    queryFn: () => api.get('/workers').then((r) => r.data),
-    enabled: showAssign,
-  });
+  // 데이터 (훅)
+  const { site, isLoading, assign, removeWorker, changeStatus } = useSiteDetail(id);
+  const { workers: allWorkers } = useWorkers();
 
   const { data: materials = [] } = useQuery({
     queryKey: ['materials', id],
@@ -43,29 +40,17 @@ export default function SiteDetailPage() {
     enabled: tab === 'materials',
   });
 
-  const assign = useMutation({
-    mutationFn: (data: typeof assignForm) =>
-      api.post(`/sites/${id}/workers`, {
-        worker_id: data.worker_id,
-        ...(data.daily_wage_override ? { daily_wage_override: data.daily_wage_override } : {}),
-      }).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['site', id] });
-      setShowAssign(false);
-      setAssignForm({ worker_id: '', daily_wage_override: '' });
-    },
-  });
+  // ─── 핸들러 ─────────────────────────────────────────────
+  const handleAssign = () => {
+    assign.mutate(assignForm, {
+      onSuccess: () => {
+        setShowAssign(false);
+        setAssignForm({ worker_id: '', daily_wage_override: '' });
+      },
+    });
+  };
 
-  const removeWorker = useMutation({
-    mutationFn: (workerId: string) => api.delete(`/sites/${id}/workers/${workerId}`).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['site', id] }),
-  });
-
-  const changeStatus = useMutation({
-    mutationFn: (status: string) => api.patch(`/sites/${id}`, { status }).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['site', id] }),
-  });
-
+  // ─── 렌더 ──────────────────────────────────────────────
   if (isLoading) return <div className="p-6 text-gray-500 text-sm">로딩 중...</div>;
   if (!site) return <div className="p-6 text-gray-500 text-sm">현장을 찾을 수 없습니다.</div>;
 
@@ -150,7 +135,7 @@ export default function SiteDetailPage() {
                   />
                 </div>
                 <button
-                  onClick={() => assign.mutate(assignForm)}
+                  onClick={handleAssign}
                   disabled={!assignForm.worker_id || assign.isPending}
                   className="px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
                 >

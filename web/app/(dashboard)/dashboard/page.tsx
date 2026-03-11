@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
-import type { Site, MaterialEntry, PayrollPeriod } from '@/types';
+import type { MaterialEntry, PayrollPeriod } from '@/types';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
+import { useSites } from '@/hooks/useSites';
 
 const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', PAUSED: '보류' };
 const STATUS_COLOR: Record<string, string> = {
@@ -29,10 +30,7 @@ export default function DashboardPage() {
   const [from, setFrom] = useState(defaultRange.from);
   const [to, setTo] = useState(defaultRange.to);
 
-  const { data: sites = [] } = useQuery<Site[]>({
-    queryKey: ['sites'],
-    queryFn: () => api.get('/sites').then((r) => r.data),
-  });
+  const { sites } = useSites();
 
   const { data: materials = [] } = useQuery<MaterialEntry[]>({
     queryKey: ['materials-summary', from, to],

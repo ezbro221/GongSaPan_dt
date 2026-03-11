@@ -2,36 +2,25 @@
 
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
-import type { MaterialEntry, Supplier } from '@/types';
+import { useSupplierMaterials } from '@/hooks/useMaterials';
+import { useSuppliers } from '@/hooks/useSuppliers';
+import type { MaterialEntry } from '@/types';
 
+// ─── 컴포넌트 ─────────────────────────────────────────────
 export default function SupplierDetailPage() {
   const { id } = useParams<{ id: string }>();
   const searchParams = useSearchParams();
 
+  // UI 상태
   const [from, setFrom] = useState(searchParams.get('from') || '');
   const [to, setTo] = useState(searchParams.get('to') || '');
 
-  const { data: suppliers = [] } = useQuery<Supplier[]>({
-    queryKey: ['suppliers'],
-    queryFn: () => api.get('/suppliers').then((r) => r.data),
-  });
+  // 데이터 (훅)
+  const { suppliers } = useSuppliers();
   const supplier = suppliers.find((s) => s.id === id);
-
-  const { data: materials = [], isLoading } = useQuery<MaterialEntry[]>({
-    queryKey: ['materials-supplier', id, from, to],
-    queryFn: () =>
-      api.get('/materials', {
-        params: {
-          supplier_id: id,
-          ...(from && { from }),
-          ...(to && { to }),
-        },
-      }).then((r) => r.data),
-  });
+  const { materials, isLoading } = useSupplierMaterials(id, from, to);
 
   // 현장별 그룹핑
   const bySite = materials.reduce<Record<string, { siteName: string; items: MaterialEntry[]; total: number }>>((acc, m) => {

@@ -1,13 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '@/lib/api';
-import type { Site, Worker, AttendanceCodeRule, AttendanceRecord } from '@/types';
 import { SearchableSelect } from '@/components/SearchableSelect';
+import { useSites } from '@/hooks/useSites';
+import { useWorkers } from '@/hooks/useWorkers';
+import {
+  useAttendanceCodes,
+  useAttendanceRecords,
+  useBulkAttendance,
+  useSiteWorkers,
+  type CodeForm,
+} from '@/hooks/useAttendance';
 
-type CodeForm = { code: string; label: string; weight: string };
-
+// ─── 타입 ────────────────────────────────────────────────
 type AttendanceRow = {
   worker_id: string;
   name: string;
@@ -15,52 +20,29 @@ type AttendanceRow = {
   confirmed: boolean;
 };
 
+// ─── 컴포넌트 ─────────────────────────────────────────────
 export default function AttendancePage() {
-  const qc = useQueryClient();
+  // UI 상태
   const [selectedSite, setSelectedSite] = useState('');
   const [workDate, setWorkDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [rows, setRows] = useState<AttendanceRow[]>([]);
   const [addingWorker, setAddingWorker] = useState(false);
   const [addWorkerId, setAddWorkerId] = useState('');
   const [addCode, setAddCode] = useState('');
-
   const [viewDate, setViewDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [viewSite, setViewSite] = useState('');
   const [tab, setTab] = useState<'input' | 'view' | 'codes'>('input');
-
   const [codeForm, setCodeForm] = useState<CodeForm>({ code: '', label: '', weight: '' });
   const [editingCode, setEditingCode] = useState<string | null>(null);
   const [editCodeForm, setEditCodeForm] = useState({ label: '', weight: '' });
 
-  const { data: sites = [] } = useQuery<Site[]>({
-    queryKey: ['sites'],
-    queryFn: () => api.get('/sites').then((r) => r.data),
-  });
-
-  const { data: codes = [] } = useQuery<AttendanceCodeRule[]>({
-    queryKey: ['attendance-codes'],
-    queryFn: () => api.get('/attendance-rules').then((r) => r.data),
-  });
-
-  const { data: siteWorkers = [] } = useQuery<{ worker: Worker }[]>({
-    queryKey: ['site-workers', selectedSite],
-    queryFn: () => api.get(`/sites/${selectedSite}/workers`).then((r) => r.data),
-    enabled: !!selectedSite,
-  });
-
-  const { data: allWorkers = [] } = useQuery<Worker[]>({
-    queryKey: ['workers'],
-    queryFn: () => api.get('/workers').then((r) => r.data),
-  });
-
-  const { data: records = [] } = useQuery<AttendanceRecord[]>({
-    queryKey: ['attendance-records', viewSite, viewDate],
-    queryFn: () =>
-      api.get('/attendance', {
-        params: { site_id: viewSite || undefined, from: viewDate, to: viewDate },
-      }).then((r) => r.data),
-    enabled: tab === 'view',
-  });
+  // 데이터 (훅)
+  const { sites } = useSites();
+  const { workers: allWorkers } = useWorkers();
+  const { codes, createCode, updateCode } = useAttendanceCodes();
+  const { siteWorkers } = useSiteWorkers(selectedSite);
+  const { records } = useAttendanceRecords(viewSite, viewDate, tab === 'view');
+  const { bulk } = useBulkAttendance();
 
   // Auto-load assigned workers when site changes
   useEffect(() => {
@@ -85,33 +67,6 @@ export default function AttendancePage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [siteWorkers]);
-
-  const createCode = useMutation({
-    mutationFn: (data: CodeForm) => api.post('/attendance-rules', data).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['attendance-codes'] });
-      setCodeForm({ code: '', label: '', weight: '' });
-    },
-  });
-
-  const updateCode = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { label: string; weight: string } }) =>
-      api.patch(`/attendance-rules/${id}`, data).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['attendance-codes'] });
-      setEditingCode(null);
-    },
-  });
-
-  const bulk = useMutation({
-    mutationFn: (data: { site_id: string; work_date: string; records: { worker_id: string; attendance_code: string }[] }) =>
-      api.post('/attendance/bulk', data).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['attendance-records'] });
-      setRows((prev) => prev.map((r) => ({ ...r, confirmed: false })));
-      alert('출근 기록이 저장되었습니다.');
-    },
-  });
 
   const toggleConfirm = (index: number) => {
     setRows((prev) => prev.map((r, i) => i === index ? { ...r, confirmed: !r.confirmed } : r));
@@ -150,11 +105,19 @@ export default function AttendancePage() {
       alert('현장을 선택하고 출근 확인할 작업자를 체크하세요.');
       return;
     }
-    bulk.mutate({
-      site_id: selectedSite,
-      work_date: workDate,
-      records: confirmed.map((r) => ({ worker_id: r.worker_id, attendance_code: r.attendance_code })),
-    });
+    bulk.mutate(
+      {
+        site_id: selectedSite,
+        work_date: workDate,
+        records: confirmed.map((r) => ({ worker_id: r.worker_id, attendance_code: r.attendance_code })),
+      },
+      {
+        onSuccess: () => {
+          setRows((prev) => prev.map((r) => ({ ...r, confirmed: false })));
+          alert('출근 기록이 저장되었습니다.');
+        },
+      }
+    );
   };
 
   const confirmedCount = rows.filter((r) => r.confirmed).length;
@@ -445,7 +408,7 @@ export default function AttendancePage() {
                       </td>
                       <td className="px-4 py-2.5 text-right">
                         {editingCode === c.id
-                          ? <button onClick={() => updateCode.mutate({ id: c.id, data: { label: editCodeForm.label, weight: editCodeForm.weight } })} className="text-xs font-semibold" style={{ color: '#E8621A' }}>저장</button>
+                          ? <button onClick={() => updateCode.mutate({ id: c.id, data: { label: editCodeForm.label, weight: editCodeForm.weight } }, { onSuccess: () => setEditingCode(null) })} className="text-xs font-semibold" style={{ color: '#E8621A' }}>저장</button>
                           : <button onClick={() => { setEditingCode(c.id); setEditCodeForm({ label: c.label, weight: String(c.weight) }); }} className="text-xs text-gray-500 hover:text-gray-700">수정</button>}
                       </td>
                     </tr>
@@ -456,7 +419,7 @@ export default function AttendancePage() {
           </div>
           <div className="bg-white rounded-xl border border-gray-100 p-5">
             <h2 className="font-semibold text-sm text-gray-800 mb-4">새 코드 추가</h2>
-            <form onSubmit={(e) => { e.preventDefault(); createCode.mutate(codeForm); }} className="space-y-3">
+            <form onSubmit={(e) => { e.preventDefault(); createCode.mutate(codeForm, { onSuccess: () => setCodeForm({ code: '', label: '', weight: '' }) }); }} className="space-y-3">
               <div>
                 <label className="block text-xs text-gray-700 mb-1">코드 (영문 대문자)</label>
                 <input required value={codeForm.code} onChange={(e) => setCodeForm({ ...codeForm, code: e.target.value.toUpperCase() })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono" placeholder="D, A, F, N 등" maxLength={5} />

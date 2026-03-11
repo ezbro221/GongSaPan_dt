@@ -1,60 +1,44 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
-import type { Site, Supplier, MaterialEntry } from '@/types';
+import { useMaterials, useAllMaterials, type MaterialFormState } from '@/hooks/useMaterials';
+import { useSuppliers, type SupplierFormState } from '@/hooks/useSuppliers';
+import { useSites } from '@/hooks/useSites';
 import { SearchableSelect } from '@/components/SearchableSelect';
+import type { Supplier } from '@/types';
 
 export default function MaterialsPage() {
-  const qc = useQueryClient();
+  // ─── UI 상태 ───────────────────────────────────────────
   const [tab, setTab] = useState<'materials' | 'suppliers' | 'supplier-costs'>('materials');
 
-  /* Materials state */
+  /* 자재비 상태 */
   const [showForm, setShowForm] = useState(false);
   const [filterSite, setFilterSite] = useState('');
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<MaterialFormState>({
     site_id: '', supplier_id: '', material_name: '', unit: '',
     quantity: '', unit_price: '', entry_date: new Date().toISOString().slice(0, 10), note: '',
   });
   const [nameDropdownOpen, setNameDropdownOpen] = useState(false);
   const nameRef = useRef<HTMLDivElement>(null);
 
-  /* Supplier costs date range */
+  /* 공급업체별 비용 날짜 범위 */
   const [costFrom, setCostFrom] = useState('');
   const [costTo, setCostTo] = useState('');
 
-  /* Suppliers state */
-  const [supplierForm, setSupplierForm] = useState({ name: '', contact_name: '', phone: '', business_number: '' });
+  /* 공급업체 상태 */
+  const [supplierForm, setSupplierForm] = useState<SupplierFormState>({ name: '', contact_name: '', phone: '', business_number: '' });
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
-  const [editSupplierForm, setEditSupplierForm] = useState({ name: '', contact_name: '', phone: '', business_number: '' });
+  const [editSupplierForm, setEditSupplierForm] = useState<SupplierFormState>({ name: '', contact_name: '', phone: '', business_number: '' });
 
-  const { data: sites = [] } = useQuery<Site[]>({
-    queryKey: ['sites'],
-    queryFn: () => api.get('/sites').then((r) => r.data),
-  });
+  // ─── 데이터 (훅) ──────────────────────────────────────
+  const { sites } = useSites();
+  const { suppliers, create: createSupplier, update: updateSupplier, remove: deleteSupplier } = useSuppliers();
+  const { materials, isLoading, create, remove } = useMaterials(filterSite);
+  const { allMaterials, materialNames, supplierCostList } = useAllMaterials(costFrom, costTo);
 
-  const { data: suppliers = [] } = useQuery<Supplier[]>({
-    queryKey: ['suppliers'],
-    queryFn: () => api.get('/suppliers').then((r) => r.data),
-  });
-
-  const { data: materials = [], isLoading } = useQuery<MaterialEntry[]>({
-    queryKey: ['materials', filterSite],
-    queryFn: () =>
-      api.get('/materials', { params: filterSite ? { site_id: filterSite } : undefined }).then((r) => r.data),
-  });
-
-  // 자재명 자동완성 + 공급업체별 비용: 날짜 범위 적용 또는 전체
-  const { data: allMaterials = [] } = useQuery<MaterialEntry[]>({
-    queryKey: ['materials-all', costFrom, costTo],
-    queryFn: () => api.get('/materials', {
-      params: (costFrom || costTo) ? { from: costFrom || undefined, to: costTo || undefined } : undefined,
-    }).then((r) => r.data),
-  });
-  const materialNames = Array.from(new Set(allMaterials.map((m) => m.material_name))).sort();
+  // 자재명 자동완성 필터
   const filteredNames = form.material_name
     ? materialNames.filter((n) => n.toLowerCase().includes(form.material_name.toLowerCase()) && n !== form.material_name)
     : [];
@@ -70,53 +54,19 @@ export default function MaterialsPage() {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, []);
 
-  const create = useMutation({
-    mutationFn: (data: typeof form) =>
-      api.post('/materials', {
-        ...data,
-        quantity: data.quantity,
-        unit_price: data.unit_price,
-      }).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['materials'] });
-      setShowForm(false);
-      setForm({
-        site_id: '', supplier_id: '', material_name: '', unit: '',
-        quantity: '', unit_price: '', entry_date: new Date().toISOString().slice(0, 10), note: '',
-      });
-    },
-  });
-
-  const remove = useMutation({
-    mutationFn: (id: string) => api.delete(`/materials/${id}`).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['materials'] }),
-  });
-
-  const createSupplier = useMutation({
-    mutationFn: (data: typeof supplierForm) => api.post('/suppliers', data).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['suppliers'] });
-      setSupplierForm({ name: '', contact_name: '', phone: '', business_number: '' });
-    },
-  });
-
-  const updateSupplier = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: typeof editSupplierForm }) =>
-      api.patch(`/suppliers/${id}`, data).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['suppliers'] });
-      setEditingSupplier(null);
-    },
-  });
-
-  const deleteSupplier = useMutation({
-    mutationFn: (id: string) => api.delete(`/suppliers/${id}`).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['suppliers'] }),
-  });
+  // ─── 핸들러 ──────────────────────────────────────────
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    create.mutate(form);
+    create.mutate(form, {
+      onSuccess: () => {
+        setShowForm(false);
+        setForm({
+          site_id: '', supplier_id: '', material_name: '', unit: '',
+          quantity: '', unit_price: '', entry_date: new Date().toISOString().slice(0, 10), note: '',
+        });
+      },
+    });
   };
 
   const openEditSupplier = (s: Supplier) => {
@@ -134,18 +84,6 @@ export default function MaterialsPage() {
 
   const siteOptions = sites.map((s) => ({ value: s.id, label: s.name }));
   const supplierOptions = suppliers.map((s) => ({ value: s.id, label: s.name }));
-
-  // 공급업체별 비용 집계
-  const supplierCosts = allMaterials.reduce<Record<string, { id: string; name: string; supply: number; total: number; count: number }>>((acc, m) => {
-    const key = m.supplier?.id || '__none__';
-    const name = m.supplier?.name || '(미지정)';
-    if (!acc[key]) acc[key] = { id: m.supplier?.id || '', name, supply: 0, total: 0, count: 0 };
-    acc[key].supply += Number(m.supply_amount);
-    acc[key].total += Number(m.total_amount);
-    acc[key].count += 1;
-    return acc;
-  }, {});
-  const supplierCostList = Object.values(supplierCosts).sort((a, b) => b.total - a.total);
 
   return (
     <div className="p-6">
@@ -417,7 +355,7 @@ export default function MaterialsPage() {
                           </td>
                           <td className="px-4 py-2 text-right whitespace-nowrap">
                             <button
-                              onClick={() => updateSupplier.mutate({ id: s.id, data: editSupplierForm })}
+                              onClick={() => updateSupplier.mutate({ id: s.id, data: editSupplierForm }, { onSuccess: () => setEditingSupplier(null) })}
                               disabled={updateSupplier.isPending}
                               className="text-xs font-semibold mr-2"
                               style={{ color: '#E8621A' }}
@@ -467,7 +405,7 @@ export default function MaterialsPage() {
           {/* 공급업체 추가 */}
           <div className="bg-white rounded-xl border border-gray-100 p-5">
             <h2 className="font-semibold text-sm text-gray-800 mb-4">공급업체 추가</h2>
-            <form onSubmit={(e) => { e.preventDefault(); createSupplier.mutate(supplierForm); }} className="space-y-3">
+            <form onSubmit={(e) => { e.preventDefault(); createSupplier.mutate(supplierForm, { onSuccess: () => setSupplierForm({ name: '', contact_name: '', phone: '', business_number: '' }) }); }} className="space-y-3">
               {[
                 { key: 'name', label: '업체명 *', required: true, placeholder: '(주)자재공급' },
                 { key: 'contact_name', label: '담당자', placeholder: '홍길동' },

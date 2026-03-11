@@ -2,38 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
+import { useWorkerDetail } from '@/hooks/useWorkers';
 
-interface SiteWorker {
-  id: string;
-  daily_wage_override: string | null;
-  assigned_date: string;
-  site: { id: string; name: string; status: string };
-}
-
-interface AttendanceRecord {
-  id: string;
-  work_date: string;
-  attendance_code: string;
-  weight: string;
-  note: string | null;
-  site: { id: string; name: string };
-}
-
-interface WorkerDetail {
-  id: string;
-  name: string;
-  phone: string | null;
-  trade_type: string | null;
-  daily_wage: string;
-  bank_name: string | null;
-  bank_account: string | null;
-  site_workers: SiteWorker[];
-}
-
+// ─── 유틸 ────────────────────────────────────────────────
 function getDefaultRange() {
   const now = new Date();
   const from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
@@ -41,28 +14,21 @@ function getDefaultRange() {
   return { from, to };
 }
 
+// ─── 컴포넌트 ─────────────────────────────────────────────
 export default function WorkerDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const qc = useQueryClient();
+
+  // UI 상태
+  const defaultRange = getDefaultRange();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({});
-  const defaultRange = getDefaultRange();
   const [from, setFrom] = useState(defaultRange.from);
   const [to, setTo] = useState(defaultRange.to);
   const [editingRecordId, setEditingRecordId] = useState<string | null>(null);
   const [editWeight, setEditWeight] = useState('');
 
-  const { data: worker, isLoading } = useQuery<WorkerDetail>({
-    queryKey: ['worker', id],
-    queryFn: () => api.get(`/workers/${id}`).then((r) => r.data),
-  });
-
-  const { data: attendance = [] } = useQuery<AttendanceRecord[]>({
-    queryKey: ['attendance', { worker_id: id, from, to }],
-    queryFn: () =>
-      api.get('/attendance', { params: { worker_id: id, from, to } }).then((r) => r.data),
-    enabled: !!(from && to),
-  });
+  // 데이터 (훅)
+  const { worker, isLoading, attendance, update, updateWeight } = useWorkerDetail(id, from, to);
 
   useEffect(() => {
     if (worker && !editing) {
@@ -77,28 +43,17 @@ export default function WorkerDetailPage() {
     }
   }, [worker, editing]);
 
-  const update = useMutation({
-    mutationFn: (data: Record<string, string>) =>
-      api.patch(`/workers/${id}`, {
-        ...data,
-        daily_wage: data.daily_wage ? Number(data.daily_wage) : undefined,
-      }).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['worker', id] });
-      setEditing(false);
-    },
-  });
+  // ─── 핸들러 ─────────────────────────────────────────────
+  const handleUpdateWeight = (recordId: string, weight: string) => {
+    updateWeight.mutate({ recordId, weight }, {
+      onSuccess: () => {
+        setEditingRecordId(null);
+        setEditWeight('');
+      },
+    });
+  };
 
-  const updateWeight = useMutation({
-    mutationFn: ({ recordId, weight }: { recordId: string; weight: string }) =>
-      api.patch(`/attendance/${recordId}`, { weight }).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['attendance', { worker_id: id, from, to }] });
-      setEditingRecordId(null);
-      setEditWeight('');
-    },
-  });
-
+  // ─── 렌더 ──────────────────────────────────────────────
   if (isLoading) return <div className="p-6 text-gray-500 text-sm">로딩 중...</div>;
   if (!worker) return <div className="p-6 text-gray-500 text-sm">작업자를 찾을 수 없습니다.</div>;
 
@@ -154,7 +109,7 @@ export default function WorkerDetailPage() {
                 </div>
               ))}
               <button
-                onClick={() => update.mutate(form)}
+                onClick={() => update.mutate(form, { onSuccess: () => setEditing(false) })}
                 disabled={update.isPending}
                 className="w-full py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
@@ -272,7 +227,7 @@ export default function WorkerDetailPage() {
                           autoFocus
                         />
                         <button
-                          onClick={() => updateWeight.mutate({ recordId: rec.id, weight: editWeight })}
+                          onClick={() => handleUpdateWeight(rec.id, editWeight)}
                           disabled={!editWeight || updateWeight.isPending}
                           className="text-xs text-blue-600 hover:text-blue-800 disabled:opacity-50"
                         >

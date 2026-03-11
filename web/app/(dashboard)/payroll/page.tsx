@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
+import { usePayrollPeriods } from '@/hooks/usePayroll';
 import type { PayrollPeriod } from '@/types';
 
+// ─── 상수 ────────────────────────────────────────────────
 const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
 const STATUS_COLOR: Record<string, string> = {
   DRAFT: 'bg-gray-100 text-gray-700',
@@ -14,30 +14,16 @@ const STATUS_COLOR: Record<string, string> = {
   CONFIRMED: 'bg-green-100 text-green-700',
 };
 
+// ─── 컴포넌트 ─────────────────────────────────────────────
 export default function PayrollPage() {
-  const qc = useQueryClient();
+  // UI 상태
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ period_start: '', period_end: '' });
 
-  const { data: periods = [], isLoading } = useQuery<PayrollPeriod[]>({
-    queryKey: ['payrolls'],
-    queryFn: () => api.get('/payroll/periods').then((r) => r.data),
-  });
+  // 데이터 (훅)
+  const { periods, isLoading, create, remove } = usePayrollPeriods();
 
-  const create = useMutation({
-    mutationFn: (data: typeof form) => api.post('/payroll/periods', data).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['payrolls'] });
-      setShowForm(false);
-      setForm({ period_start: '', period_end: '' });
-    },
-  });
-
-  const remove = useMutation({
-    mutationFn: (id: string) => api.delete(`/payroll/periods/${id}`).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['payrolls'] }),
-  });
-
+  // ─── 핸들러 ─────────────────────────────────────────────
   const handleDelete = (p: PayrollPeriod) => {
     if (window.confirm(`${p.period_start.slice(0, 10)} ~ ${p.period_end.slice(0, 10)} 급여 기간을 삭제하시겠습니까?`)) {
       remove.mutate(p.id);
@@ -46,7 +32,12 @@ export default function PayrollPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    create.mutate(form);
+    create.mutate(form, {
+      onSuccess: () => {
+        setShowForm(false);
+        setForm({ period_start: '', period_end: '' });
+      },
+    });
   };
 
   return (

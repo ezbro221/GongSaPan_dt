@@ -2,46 +2,11 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
+import { usePayrollDetail, type PayrollPreviewItem, type PayrollItem } from '@/hooks/usePayroll';
 
-interface PreviewItem {
-  worker_id: string;
-  worker_name: string;
-  trade_type: string | null;
-  weight_sum: number;
-  daily_wage: number;
-  supply_amount: number;
-  tax_rate: number;
-  tax_amount: number;
-  net_payment: number;
-  weight_detail: Record<string, number>;
-}
-
-interface PayrollItem extends PreviewItem {
-  id: string;
-  worker: { name: string; trade_type: string | null };
-}
-
-interface Preview {
-  period: { id: string; period_start: string; period_end: string };
-  summary: { worker_count: number; total_supply: number; total_tax: number; total_net: number };
-  items: PreviewItem[];
-}
-
-interface Period {
-  id: string;
-  period_start: string;
-  period_end: string;
-  status: string;
-  total_supply: number | null;
-  total_tax: number | null;
-  total_net: number | null;
-  payroll_items: PayrollItem[];
-}
-
+// ─── 상수 ────────────────────────────────────────────────
 const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
 const STATUS_COLOR: Record<string, string> = {
   DRAFT: 'bg-gray-100 text-gray-700',
@@ -49,50 +14,21 @@ const STATUS_COLOR: Record<string, string> = {
   CONFIRMED: 'bg-green-100 text-green-700',
 };
 
+// ─── 컴포넌트 ─────────────────────────────────────────────
 export default function PayrollDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const qc = useQueryClient();
+
+  // UI 상태
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [editWage, setEditWage] = useState('');
 
-  const { data: period, isLoading } = useQuery<Period>({
-    queryKey: ['payroll', id],
-    queryFn: () => api.get(`/payroll/periods/${id}`).then((r) => r.data),
-  });
-
-  const { data: preview } = useQuery<Preview>({
-    queryKey: ['payroll-preview', id],
-    queryFn: () => api.post(`/payroll/periods/${id}/preview`).then((r) => r.data),
-    enabled: period?.status === 'DRAFT',
-  });
-
-  const generate = useMutation({
-    mutationFn: () => api.post(`/payroll/periods/${id}/generate`).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['payroll', id] }),
-  });
-
-  const confirmMutation = useMutation({
-    mutationFn: () => api.post(`/payroll/periods/${id}/confirm`).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['payroll', id] });
-      qc.invalidateQueries({ queryKey: ['payrolls'] });
-    },
-  });
-
-  const updateItem = useMutation({
-    mutationFn: ({ itemId, dailyWage }: { itemId: string; dailyWage: string }) =>
-      api.patch(`/payroll/periods/${id}/items/${itemId}`, { daily_wage: dailyWage }).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['payroll', id] });
-      setEditingItemId(null);
-      setEditWage('');
-    },
-  });
+  // 데이터 (훅)
+  const { period, isLoading, preview, generate, confirm: confirmMutation, updateItem } = usePayrollDetail(id);
 
   if (isLoading) return <div className="p-6 text-gray-500 text-sm">로딩 중...</div>;
   if (!period) return <div className="p-6 text-gray-500 text-sm">급여 기간을 찾을 수 없습니다.</div>;
 
-  const displayItems: (PreviewItem & { id?: string })[] = period.status === 'DRAFT' && preview
+  const displayItems: (PayrollPreviewItem & { id?: string })[] = period.status === 'DRAFT' && preview
     ? preview.items
     : period.payroll_items.map((item) => ({
         ...item,
@@ -206,7 +142,7 @@ export default function PayrollDetailPage() {
                           autoFocus
                         />
                         <button
-                          onClick={() => updateItem.mutate({ itemId: item.id!, dailyWage: editWage })}
+                          onClick={() => updateItem.mutate({ itemId: item.id!, dailyWage: editWage }, { onSuccess: () => { setEditingItemId(null); setEditWage(''); } })}
                           disabled={!editWage || updateItem.isPending}
                           className="text-xs text-blue-600 hover:text-blue-800 disabled:opacity-50"
                         >

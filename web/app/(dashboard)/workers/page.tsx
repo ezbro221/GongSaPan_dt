@@ -1,17 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
+import { useWorkers, type WorkerFormState } from '@/hooks/useWorkers';
 import type { Worker } from '@/types';
 
-type FormState = {
-  name: string; phone: string; trade_type: string; daily_wage: string;
-  bank_name: string; bank_account: string;
-};
-const EMPTY_FORM: FormState = { name: '', phone: '', trade_type: '', daily_wage: '', bank_name: '', bank_account: '' };
+// ─── 상수 ────────────────────────────────────────────────
+const EMPTY_FORM: WorkerFormState = { name: '', phone: '', trade_type: '', daily_wage: '', bank_name: '', bank_account: '' };
 
 const FIELDS = [
   { key: 'name' as const, label: '이름 *', required: true, placeholder: '홍길동' },
@@ -22,42 +18,22 @@ const FIELDS = [
   { key: 'bank_account' as const, label: '계좌번호', placeholder: '000-000-0000000' },
 ];
 
+// ─── 컴포넌트 ─────────────────────────────────────────────
 export default function WorkersPage() {
-  const qc = useQueryClient();
+  // UI 상태
   const [showForm, setShowForm] = useState(false);
   const [editingWorker, setEditingWorker] = useState<Worker | null>(null);
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [form, setForm] = useState<WorkerFormState>(EMPTY_FORM);
 
-  const { data: workers = [], isLoading } = useQuery<Worker[]>({
-    queryKey: ['workers'],
-    queryFn: () => api.get('/workers').then((r) => r.data),
-  });
+  // 데이터 (훅)
+  const { workers, isLoading, create, update, remove } = useWorkers();
 
-  // daily_wage는 문자열로 전송 (IsNumberString 검증 통과)
-  const create = useMutation({
-    mutationFn: (data: FormState) => api.post('/workers', data).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['workers'] });
-      setShowForm(false);
-      setForm(EMPTY_FORM);
-    },
-  });
-
-  const update = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<FormState> }) =>
-      api.patch(`/workers/${id}`, data).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['workers'] });
-      setEditingWorker(null);
-      setShowForm(false);
-      setForm(EMPTY_FORM);
-    },
-  });
-
-  const remove = useMutation({
-    mutationFn: (id: string) => api.delete(`/workers/${id}`).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['workers'] }),
-  });
+  // ─── 핸들러 ─────────────────────────────────────────────
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingWorker(null);
+    setForm(EMPTY_FORM);
+  };
 
   const openEdit = (w: Worker) => {
     setEditingWorker(w);
@@ -75,9 +51,9 @@ export default function WorkersPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingWorker) {
-      update.mutate({ id: editingWorker.id, data: form });
+      update.mutate({ id: editingWorker.id, data: form }, { onSuccess: closeForm });
     } else {
-      create.mutate(form);
+      create.mutate(form, { onSuccess: closeForm });
     }
   };
 
@@ -85,12 +61,6 @@ export default function WorkersPage() {
     if (window.confirm(`"${w.name}" 작업자를 삭제하시겠습니까?`)) {
       remove.mutate(w.id);
     }
-  };
-
-  const closeForm = () => {
-    setShowForm(false);
-    setEditingWorker(null);
-    setForm(EMPTY_FORM);
   };
 
   return (

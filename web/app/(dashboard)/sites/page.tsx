@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
+import { useSites, type SiteFormState } from '@/hooks/useSites';
 import type { Site } from '@/types';
 
+// ─── 상수 ────────────────────────────────────────────────
 const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', PAUSED: '보류' };
 const STATUS_COLOR: Record<string, string> = {
   PLANNING: 'bg-yellow-100 text-yellow-700',
@@ -15,67 +15,20 @@ const STATUS_COLOR: Record<string, string> = {
   PAUSED: 'bg-red-100 text-red-600',
 };
 const ALL_STATUSES = ['PLANNING', 'ACTIVE', 'PAUSED', 'COMPLETED'] as const;
+const EMPTY_FORM: SiteFormState = { name: '', address: '', start_date: '', end_date: '', contract_amount: '', status: 'PLANNING' };
 
-type FormState = {
-  name: string; address: string; start_date: string; end_date: string;
-  contract_amount: string; status: string;
-};
-
-const EMPTY_FORM: FormState = { name: '', address: '', start_date: '', end_date: '', contract_amount: '', status: 'PLANNING' };
-
+// ─── 컴포넌트 ─────────────────────────────────────────────
 export default function SitesPage() {
-  const qc = useQueryClient();
+  // UI 상태
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [form, setForm] = useState<SiteFormState>(EMPTY_FORM);
   const [editingSite, setEditingSite] = useState<Site | null>(null);
   const [searchName, setSearchName] = useState('');
 
-  const { data: sites = [], isLoading } = useQuery<Site[]>({
-    queryKey: ['sites'],
-    queryFn: () => api.get('/sites').then((r) => r.data),
-  });
+  // 데이터 (훅)
+  const { sites, isLoading, create, update, remove } = useSites();
 
-  const create = useMutation({
-    mutationFn: (data: FormState) => {
-      const payload: Record<string, string> = { name: data.name };
-      if (data.address) payload.address = data.address;
-      if (data.start_date) payload.start_date = data.start_date;
-      if (data.end_date) payload.end_date = data.end_date;
-      if (data.contract_amount) payload.contract_amount = data.contract_amount;
-      if (data.status) payload.status = data.status;
-      return api.post('/sites', payload).then((r) => r.data);
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['sites'] });
-      setShowForm(false);
-      setForm(EMPTY_FORM);
-    },
-  });
-
-  const update = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: FormState }) => {
-      const payload: Record<string, string> = {};
-      if (data.name) payload.name = data.name;
-      if (data.address !== undefined) payload.address = data.address;
-      if (data.start_date) payload.start_date = data.start_date;
-      if (data.end_date) payload.end_date = data.end_date;
-      if (data.contract_amount) payload.contract_amount = data.contract_amount;
-      if (data.status) payload.status = data.status;
-      return api.patch(`/sites/${id}`, payload).then((r) => r.data);
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['sites'] });
-      setEditingSite(null);
-      setShowForm(false);
-      setForm(EMPTY_FORM);
-    },
-  });
-
-  const remove = useMutation({
-    mutationFn: (id: string) => api.delete(`/sites/${id}`).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['sites'] }),
-  });
-
+  // ─── 핸들러 ─────────────────────────────────────────────
   const openEdit = (site: Site) => {
     setEditingSite(site);
     setShowForm(true);
@@ -89,12 +42,18 @@ export default function SitesPage() {
     });
   };
 
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingSite(null);
+    setForm(EMPTY_FORM);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingSite) {
-      update.mutate({ id: editingSite.id, data: form });
+      update.mutate({ id: editingSite.id, data: form }, { onSuccess: closeForm });
     } else {
-      create.mutate(form);
+      create.mutate(form, { onSuccess: closeForm });
     }
   };
 
@@ -104,16 +63,11 @@ export default function SitesPage() {
     }
   };
 
-  const closeForm = () => {
-    setShowForm(false);
-    setEditingSite(null);
-    setForm(EMPTY_FORM);
-  };
-
   const filteredSites = sites.filter((s) =>
     s.name.toLowerCase().includes(searchName.toLowerCase()),
   );
 
+  // ─── 렌더 ──────────────────────────────────────────────
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
