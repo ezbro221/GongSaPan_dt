@@ -4,6 +4,7 @@ import {
 import { MaterialsService } from './materials.service';
 import { CreateSupplierDto } from './dto/create-supplier.dto';
 import { CreateMaterialDto } from './dto/create-material.dto';
+import { UpdateMaterialDto } from './dto/update-material.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser, type JwtPayload } from '../../common/decorators/current-user.decorator';
 
@@ -59,6 +60,15 @@ export class MaterialsController {
   @Post('materials')
   createMaterial(@CurrentUser() user: JwtPayload, @Body() dto: CreateMaterialDto) {
     return this.materialsService.createMaterial(user.tenant_id, user.sub, dto);
+  }
+
+  @Patch('materials/:id')
+  updateMaterial(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Body() dto: UpdateMaterialDto,
+  ) {
+    return this.materialsService.updateMaterial(user.tenant_id, id, dto);
   }
 
   @Delete('materials/:id')

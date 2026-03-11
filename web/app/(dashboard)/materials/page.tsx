@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { formatNumber } from '@/lib/utils';
 import { useMaterials, useAllMaterials, type MaterialFormState } from '@/hooks/useMaterials';
 import { useSuppliers, type SupplierFormState } from '@/hooks/useSuppliers';
@@ -27,6 +28,10 @@ export default function MaterialsPage() {
   const [costFrom, setCostFrom] = useState('');
   const [costTo, setCostTo] = useState('');
 
+  /* 자재 인라인 편집 */
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editRow, setEditRow] = useState({ quantity: '', unit_price: '', note: '' });
+
   /* 공급업체 상태 */
   const [supplierForm, setSupplierForm] = useState<SupplierFormState>({ name: '', contact_name: '', phone: '', business_number: '' });
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
@@ -35,7 +40,7 @@ export default function MaterialsPage() {
   // ─── 데이터 (훅) ──────────────────────────────────────
   const { sites } = useSites();
   const { suppliers, create: createSupplier, update: updateSupplier, remove: deleteSupplier } = useSuppliers();
-  const { materials, isLoading, create, remove } = useMaterials(filterSite);
+  const { materials, isLoading, create, update, remove } = useMaterials(filterSite);
   const { allMaterials, materialNames, supplierCostList } = useAllMaterials(costFrom, costTo);
 
   // 자재명 자동완성 필터
@@ -67,6 +72,27 @@ export default function MaterialsPage() {
         });
       },
     });
+  };
+
+  const openEditRow = (m: { id: string; quantity: string | number; unit_price: string | number; note?: string | null }) => {
+    setEditingId(m.id);
+    setEditRow({
+      quantity: String(m.quantity),
+      unit_price: String(m.unit_price),
+      note: m.note ?? '',
+    });
+  };
+
+  const handleSaveRow = (id: string) => {
+    update.mutate(
+      { id, data: editRow },
+      {
+        onSuccess: () => {
+          setEditingId(null);
+          toast.success('자재비 기록이 수정되었습니다.');
+        },
+      },
+    );
   };
 
   const openEditSupplier = (s: Supplier) => {
@@ -280,29 +306,99 @@ export default function MaterialsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {materials.map((m) => (
-                    <tr key={m.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-gray-700">{m.entry_date.slice(0, 10)}</td>
-                      <td className="px-4 py-3 text-gray-700">{m.site?.name || '-'}</td>
-                      <td className="px-4 py-3 font-medium">{m.material_name}</td>
-                      <td className="px-4 py-3 text-gray-700">{m.supplier?.name || '-'}</td>
-                      <td className="px-4 py-3 text-right text-gray-700">{Number(m.quantity).toFixed(2)} {m.unit}</td>
-                      <td className="px-4 py-3 text-right text-gray-700">{formatNumber(Number(m.unit_price))}원</td>
-                      <td className="px-4 py-3 text-right">{formatNumber(Number(m.supply_amount))}원</td>
-                      <td className="px-4 py-3 text-right text-gray-500">{formatNumber(Number(m.tax_amount))}원</td>
-                      <td className="px-4 py-3 text-right font-semibold">{formatNumber(Number(m.total_amount))}원</td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          onClick={() => {
-                            if (window.confirm('자재비 기록을 삭제하시겠습니까?')) remove.mutate(m.id);
-                          }}
-                          className="text-xs text-red-400 hover:text-red-600"
-                        >
-                          삭제
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {materials.map((m) => {
+                    const isEditing = editingId === m.id;
+                    const previewSupply = isEditing
+                      ? Number(editRow.quantity) * Number(editRow.unit_price)
+                      : null;
+                    const previewTotal = previewSupply !== null ? previewSupply * 1.1 : null;
+
+                    return (
+                      <tr key={m.id} className={isEditing ? 'bg-blue-50' : 'hover:bg-gray-50'}>
+                        <td className="px-4 py-3 text-gray-700">{m.entry_date.slice(0, 10)}</td>
+                        <td className="px-4 py-3 text-gray-700">{m.site?.name || '-'}</td>
+                        <td className="px-4 py-3 font-medium">{m.material_name}</td>
+                        <td className="px-4 py-3 text-gray-700">{m.supplier?.name || '-'}</td>
+                        <td className="px-4 py-3 text-right">
+                          {isEditing ? (
+                            <input
+                              type="number"
+                              step="0.01"
+                              value={editRow.quantity}
+                              onChange={(e) => setEditRow({ ...editRow, quantity: e.target.value })}
+                              className="w-24 border border-blue-400 rounded px-2 py-0.5 text-sm text-right focus:outline-none"
+                              autoFocus
+                            />
+                          ) : (
+                            <span className="text-gray-700">{Number(m.quantity).toFixed(2)} {m.unit}</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {isEditing ? (
+                            <input
+                              type="number"
+                              value={editRow.unit_price}
+                              onChange={(e) => setEditRow({ ...editRow, unit_price: e.target.value })}
+                              className="w-28 border border-blue-400 rounded px-2 py-0.5 text-sm text-right focus:outline-none"
+                            />
+                          ) : (
+                            <span className="text-gray-700">{formatNumber(Number(m.unit_price))}원</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {isEditing && previewSupply !== null
+                            ? <span className="text-blue-600 font-medium">{formatNumber(Math.round(previewSupply))}원</span>
+                            : <span>{formatNumber(Number(m.supply_amount))}원</span>
+                          }
+                        </td>
+                        <td className="px-4 py-3 text-right text-gray-500">
+                          {formatNumber(Number(m.tax_amount))}원
+                        </td>
+                        <td className="px-4 py-3 text-right font-semibold">
+                          {isEditing && previewTotal !== null
+                            ? <span className="text-blue-600">{formatNumber(Math.round(previewTotal))}원</span>
+                            : <span>{formatNumber(Number(m.total_amount))}원</span>
+                          }
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          {isEditing ? (
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                onClick={() => handleSaveRow(m.id)}
+                                disabled={update.isPending}
+                                className="text-xs font-semibold text-blue-600 hover:text-blue-800 disabled:opacity-50"
+                              >
+                                저장
+                              </button>
+                              <button
+                                onClick={() => setEditingId(null)}
+                                className="text-xs text-gray-400 hover:text-gray-600"
+                              >
+                                취소
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-end gap-3">
+                              <button
+                                onClick={() => openEditRow(m)}
+                                className="text-xs text-gray-500 hover:text-gray-800"
+                              >
+                                수정
+                              </button>
+                              <button
+                                onClick={() => {
+                                  if (window.confirm('자재비 기록을 삭제하시겠습니까?')) remove.mutate(m.id);
+                                }}
+                                className="text-xs text-red-400 hover:text-red-600"
+                              >
+                                삭제
+                              </button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

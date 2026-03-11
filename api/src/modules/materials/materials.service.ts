@@ -3,6 +3,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateSupplierDto } from './dto/create-supplier.dto';
 import { CreateMaterialDto } from './dto/create-material.dto';
+import { UpdateMaterialDto } from './dto/update-material.dto';
 
 @Injectable()
 export class MaterialsService {
@@ -115,6 +116,38 @@ export class MaterialsService {
       },
       include: {
         supplier: { select: { id: true, name: true } },
+      },
+    });
+  }
+
+  async updateMaterial(tenantId: string, materialId: string, dto: UpdateMaterialDto) {
+    const entry = await this.prisma.materialEntry.findFirst({
+      where: { id: materialId, tenant_id: tenantId },
+    });
+    if (!entry) throw new NotFoundException('자재비 기록을 찾을 수 없습니다.');
+
+    const quantity  = new Decimal(dto.quantity  ?? entry.quantity);
+    const unitPrice = new Decimal(dto.unit_price ?? entry.unit_price);
+    const supplyAmount = quantity.times(unitPrice);
+    const taxAmount    = supplyAmount.times(this.TAX_RATE).toDecimalPlaces(0);
+    const totalAmount  = supplyAmount.plus(taxAmount);
+
+    return this.prisma.materialEntry.update({
+      where: { id: materialId },
+      data: {
+        ...(dto.material_name !== undefined && { material_name: dto.material_name }),
+        ...(dto.unit          !== undefined && { unit:          dto.unit }),
+        ...(dto.entry_date    !== undefined && { entry_date:    new Date(dto.entry_date) }),
+        ...(dto.note          !== undefined && { note:          dto.note }),
+        quantity:      quantity,
+        unit_price:    unitPrice,
+        supply_amount: supplyAmount,
+        tax_amount:    taxAmount,
+        total_amount:  totalAmount,
+      },
+      include: {
+        supplier: { select: { id: true, name: true } },
+        site:     { select: { id: true, name: true } },
       },
     });
   }

@@ -18,22 +18,32 @@ import api from '@/lib/api';
 import type { PayrollPeriod } from '@/types';
 
 // ─── 타입 ────────────────────────────────────────────────
+
+/** weight_detail 에 날짜별로 저장되는 구조 */
+export interface DayDetail {
+  weight:      number;
+  site_id:     string;
+  wage:        number;
+  wage_source: 'site_override' | 'worker_default';
+}
+
 export interface PayrollPreviewItem {
-  worker_id: string;
-  worker_name: string;
-  trade_type: string | null;
-  weight_sum: number;
-  daily_wage: number;
+  worker_id:     string;
+  worker_name:   string;
+  trade_type:    string | null;
+  weight_sum:    number;
+  daily_wage:    number;
   supply_amount: number;
-  tax_rate: number;
-  tax_amount: number;
-  net_payment: number;
-  weight_detail: Record<string, number>;
+  tax_rate:      number;
+  tax_amount:    number;
+  net_payment:   number;
+  weight_detail: Record<string, DayDetail>;
 }
 
 export interface PayrollItem extends PayrollPreviewItem {
-  id: string;
-  worker: { name: string; trade_type: string | null };
+  id:                 string;
+  is_manual_override: boolean;
+  worker:             { name: string; trade_type: string | null };
 }
 
 export interface PayrollPreview {
@@ -42,15 +52,31 @@ export interface PayrollPreview {
   items: PayrollPreviewItem[];
 }
 
+export interface ConfirmationLog {
+  id:             string;
+  action:         'CONFIRMED' | 'REOPENED';
+  performed_by:   string;
+  reason:         string | null;
+  snapshot_supply: number | null;
+  snapshot_tax:    number | null;
+  snapshot_net:    number | null;
+  created_at:     string;
+  performer:      { id: string; name: string };
+}
+
 export interface PayrollPeriodDetail {
-  id: string;
-  period_start: string;
-  period_end: string;
-  status: string;
-  total_supply: number | null;
-  total_tax: number | null;
-  total_net: number | null;
-  payroll_items: PayrollItem[];
+  id:               string;
+  period_start:     string;
+  period_end:       string;
+  status:           string;
+  total_supply:     number | null;
+  total_tax:        number | null;
+  total_net:        number | null;
+  confirmed_count:  number;
+  reopened_at:      string | null;
+  reopen_reason:    string | null;
+  payroll_items:    PayrollItem[];
+  confirmation_logs: ConfirmationLog[];
 }
 
 // ─── usePayrollPeriods ───────────────────────────────────
@@ -113,5 +139,22 @@ export function usePayrollDetail(id: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['payroll', id] }),
   });
 
-  return { period, isLoading, preview, generate, confirm, updateItem };
+  // 수동 수정된 항목을 자동 계산 값(weight_detail 기반)으로 초기화
+  const resetItem = useMutation({
+    mutationFn: (itemId: string) =>
+      api.delete(`/payroll/periods/${id}/items/${itemId}/override`).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['payroll', id] }),
+  });
+
+  // 확정된 기간 재오픈 — CONFIRMED → CALCULATED
+  const reopen = useMutation({
+    mutationFn: (reason?: string) =>
+      api.post(`/payroll/periods/${id}/reopen`, { reason }).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['payroll', id] });
+      qc.invalidateQueries({ queryKey: ['payrolls'] });
+    },
+  });
+
+  return { period, isLoading, preview, generate, confirm, updateItem, resetItem, reopen };
 }

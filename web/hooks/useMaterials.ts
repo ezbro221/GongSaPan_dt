@@ -32,6 +32,15 @@ export type MaterialFormState = {
   note: string;
 };
 
+export type MaterialUpdatePayload = {
+  id: string;
+  data: {
+    quantity?: string;
+    unit_price?: string;
+    note?: string;
+  };
+};
+
 export type SupplierCostEntry = {
   id: string;
   name: string;
@@ -52,6 +61,12 @@ export function useMaterials(siteId: string) {
       }).then((r) => r.data),
   });
 
+  const invalidateAll = () => {
+    qc.invalidateQueries({ queryKey: ['materials'] });
+    qc.invalidateQueries({ queryKey: ['materials-all'] });
+    qc.invalidateQueries({ queryKey: ['materials-supplier'] });
+  };
+
   const create = useMutation({
     mutationFn: (data: MaterialFormState) =>
       api.post('/materials', {
@@ -59,15 +74,21 @@ export function useMaterials(siteId: string) {
         quantity: data.quantity,
         unit_price: data.unit_price,
       }).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['materials'] }),
+    onSuccess: invalidateAll,
+  });
+
+  const update = useMutation({
+    mutationFn: ({ id, data }: MaterialUpdatePayload) =>
+      api.patch(`/materials/${id}`, data).then((r) => r.data),
+    onSuccess: invalidateAll,
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => api.delete(`/materials/${id}`).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['materials'] }),
+    onSuccess: invalidateAll,
   });
 
-  return { materials, isLoading, create, remove };
+  return { materials, isLoading, create, update, remove };
 }
 
 // ─── useAllMaterials ─────────────────────────────────────

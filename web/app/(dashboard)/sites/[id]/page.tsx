@@ -11,12 +11,12 @@ import { useWorkers } from '@/hooks/useWorkers';
 import { SearchableSelect } from '@/components/SearchableSelect';
 
 // ─── 상수 ────────────────────────────────────────────────
-const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', ON_HOLD: '보류' };
+const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', PAUSED: '보류' };
 const STATUS_COLOR: Record<string, string> = {
   PLANNING: 'bg-yellow-100 text-yellow-700',
   ACTIVE: 'bg-green-100 text-green-700',
   COMPLETED: 'bg-gray-100 text-gray-700',
-  ON_HOLD: 'bg-red-100 text-red-600',
+  PAUSED: 'bg-red-100 text-red-600',
 };
 
 type Tab = 'workers' | 'materials';
