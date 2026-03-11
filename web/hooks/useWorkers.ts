@@ -23,6 +23,7 @@ export type WorkerFormState = {
   name: string;
   phone: string;
   trade_type: string;
+  worker_type: string;
   daily_wage: string;
   bank_name: string;
   bank_account: string;
@@ -51,6 +52,7 @@ export interface WorkerDetail {
     assigned_date: string;
     site: { id: string; name: string; status: string };
   }[];
+  attendance_sites: { id: string; name: string; status: string }[];
 }
 
 // ─── useWorkers ──────────────────────────────────────────

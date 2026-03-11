@@ -7,7 +7,7 @@ import { useWorkers, type WorkerFormState } from '@/hooks/useWorkers';
 import type { Worker } from '@/types';
 
 // ─── 상수 ────────────────────────────────────────────────
-const EMPTY_FORM: WorkerFormState = { name: '', phone: '', trade_type: '', daily_wage: '', bank_name: '', bank_account: '' };
+const EMPTY_FORM: WorkerFormState = { name: '', phone: '', trade_type: '', worker_type: 'REGULAR', daily_wage: '', bank_name: '', bank_account: '' };
 
 const FIELDS = [
   { key: 'name' as const, label: '이름 *', required: true, placeholder: '홍길동' },
@@ -42,6 +42,7 @@ export default function WorkersPage() {
       name: w.name,
       phone: w.phone ?? '',
       trade_type: w.trade_type ?? '',
+      worker_type: w.worker_type ?? 'REGULAR',
       daily_wage: w.daily_wage,
       bank_name: w.bank_name ?? '',
       bank_account: w.bank_account ?? '',

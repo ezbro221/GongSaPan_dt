@@ -95,3 +95,17 @@ export function useSiteWorkers(siteId: string) {
   return { siteWorkers };
 }
 
+// ─── useSiteRecentWorkers ────────────────────────────────
+export type RecentWorker = Pick<Worker, 'id' | 'name' | 'trade_type' | 'daily_wage'>;
+
+export function useSiteRecentWorkers(siteId: string) {
+  const { data: recentWorkers = [] } = useQuery<RecentWorker[]>({
+    queryKey: ['site-recent-workers', siteId],
+    queryFn: () =>
+      api.get('/attendance/site-recent-workers', { params: { site_id: siteId } }).then((r) => r.data),
+    enabled: !!siteId,
+  });
+
+  return { recentWorkers };
+}
+

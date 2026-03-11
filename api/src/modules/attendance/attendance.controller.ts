@@ -71,6 +71,14 @@ export class AttendanceController {
     return this.attendanceService.deleteRecord(user.tenant_id, id);
   }
 
+  @Get('attendance/site-recent-workers')
+  getRecentSiteWorkers(
+    @CurrentUser() user: JwtPayload,
+    @Query('site_id') siteId: string,
+  ) {
+    return this.attendanceService.getRecentSiteWorkers(user.tenant_id, siteId);
+  }
+
   @Get('attendance/daily-summary')
   getDailySummary(
     @CurrentUser() user: JwtPayload,

@@ -23,4 +23,8 @@ export class CreateWorkerDto {
   @IsOptional()
   @IsString()
   bank_account?: string;
+
+  @IsOptional()
+  @IsString()
+  worker_type?: string;
 }

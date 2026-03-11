@@ -84,6 +84,7 @@ model User {
   attendance_records AttendanceRecord[] @relation("AttendanceRecordedBy")
   material_entries   MaterialEntry[]    @relation("MaterialRecordedBy")
   confirmed_payrolls PayrollPeriod[]    @relation("PayrollConfirmedBy")
+  payroll_logs       PayrollConfirmationLog[] @relation("PayrollLogPerformedBy")
 
   @@index([tenant_id])
   @@map("users")
@@ -130,6 +131,7 @@ model Worker {
   name         String
   phone        String?
   trade_type   String?
+  worker_type  String  @default("DAILY")
   daily_wage   Decimal @db.Decimal(12, 2)
   bank_name    String?
   bank_account String?
@@ -234,18 +236,23 @@ model PayrollPeriod {
   period_start DateTime      @db.Date
   period_end   DateTime      @db.Date
   status       PayrollStatus @default(DRAFT)
-  total_supply Decimal?      @db.Decimal(14, 2)
-  total_tax    Decimal?      @db.Decimal(14, 2)
-  total_net    Decimal?      @db.Decimal(14, 2)
-  confirmed_by String?
-  confirmed_at DateTime?
+  total_supply    Decimal?      @db.Decimal(14, 2)
+  total_tax       Decimal?      @db.Decimal(14, 2)
+  total_net       Decimal?      @db.Decimal(14, 2)
+  confirmed_by    String?
+  confirmed_at    DateTime?
+  confirmed_count Int           @default(0)
+  reopened_by     String?
+  reopened_at     DateTime?
+  reopen_reason   String?
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  tenant        Tenant        @relation(fields: [tenant_id], references: [id])
-  confirmer     User?         @relation("PayrollConfirmedBy", fields: [confirmed_by], references: [id])
-  payroll_items PayrollItem[]
+  tenant             Tenant                   @relation(fields: [tenant_id], references: [id])
+  confirmer          User?                    @relation("PayrollConfirmedBy", fields: [confirmed_by], references: [id])
+  payroll_items      PayrollItem[]
+  confirmation_logs  PayrollConfirmationLog[]
 
   @@unique([tenant_id, period_start, period_end])
   @@index([tenant_id, status])
@@ -267,7 +274,8 @@ model PayrollItem {
   tax_rate          Decimal @db.Decimal(5, 4) @default(0.0330)
   tax_amount        Decimal @db.Decimal(14, 2)
   net_payment       Decimal @db.Decimal(14, 2)
-  weight_detail     Json?
+  weight_detail      Json?
+  is_manual_override Boolean @default(false)
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
@@ -335,4 +343,29 @@ model MaterialEntry {
   @@index([tenant_id, site_id])
   @@index([tenant_id, site_id, entry_date])
   @@map("material_entries")
+}
+
+// ============================================================
+// PAYROLL CONFIRMATION LOGS — 확정/재오픈 감사 로그
+// ============================================================
+
+model PayrollConfirmationLog {
+  id                String   @id @default(uuid())
+  tenant_id         String
+  payroll_period_id String
+  action            String   // 'CONFIRMED' | 'REOPENED'
+  performed_by      String
+  reason            String?
+  snapshot_supply   Decimal? @db.Decimal(14, 2)
+  snapshot_tax      Decimal? @db.Decimal(14, 2)
+  snapshot_net      Decimal? @db.Decimal(14, 2)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  payroll_period PayrollPeriod @relation(fields: [payroll_period_id], references: [id])
+  performer      User          @relation("PayrollLogPerformedBy", fields: [performed_by], references: [id])
+
+  @@index([tenant_id, payroll_period_id])
+  @@map("payroll_confirmation_logs")
 }

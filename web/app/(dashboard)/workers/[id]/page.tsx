@@ -137,7 +137,7 @@ export default function WorkerDetailPage() {
         {/* 투입 현장 */}
         <div className="bg-white rounded-xl border border-gray-100 p-5">
           <h2 className="font-semibold text-gray-800 mb-4">투입 현장</h2>
-          {!worker.site_workers || worker.site_workers.length === 0 ? (
+          {worker.site_workers.length === 0 && worker.attendance_sites.length === 0 ? (
             <p className="text-sm text-gray-500">투입된 현장이 없습니다.</p>
           ) : (
             <ul className="space-y-2 text-sm">
@@ -154,6 +154,20 @@ export default function WorkerDetailPage() {
                   <span className="text-gray-500 text-xs">
                     {daily_wage_override ? formatNumber(Number(daily_wage_override)) + '원 (현장)' : '기본 일당'}
                   </span>
+                </li>
+              ))}
+              {worker.attendance_sites.map((site) => (
+                <li key={site.id} className="flex items-center justify-between py-1.5 border-b border-gray-50 last:border-0">
+                  <div className="flex items-center gap-2">
+                    <Link href={`/sites/${site.id}`} className="font-medium text-blue-600 hover:underline">
+                      {site.name}
+                    </Link>
+                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${STATUS_COLOR[site.status]}`}>
+                      {STATUS_LABEL[site.status]}
+                    </span>
+                    <span className="text-xs text-gray-400">출근 기록</span>
+                  </div>
+                  <span className="text-gray-400 text-xs">기본 일당</span>
                 </li>
               ))}
             </ul>

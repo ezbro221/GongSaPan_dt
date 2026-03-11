@@ -25,7 +25,11 @@ export default function PayrollPage() {
 
   // ─── 핸들러 ─────────────────────────────────────────────
   const handleDelete = (p: PayrollPeriod) => {
-    if (window.confirm(`${p.period_start.slice(0, 10)} ~ ${p.period_end.slice(0, 10)} 급여 기간을 삭제하시겠습니까?`)) {
+    const range = `${p.period_start.slice(0, 10)} ~ ${p.period_end.slice(0, 10)}`;
+    const msg = p.status === 'CONFIRMED'
+      ? `[확정된 급여] ${range}\n\n확정 이력과 급여 데이터가 모두 삭제됩니다.\n정말 삭제하시겠습니까?`
+      : `${range} 급여 기간을 삭제하시겠습니까?`;
+    if (window.confirm(msg)) {
       remove.mutate(p.id);
     }
   };
@@ -120,9 +124,16 @@ export default function PayrollPage() {
                     {p.period_start.slice(0, 10)} ~ {p.period_end.slice(0, 10)}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLOR[p.status]}`}>
-                      {STATUS_LABEL[p.status]}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLOR[p.status]}`}>
+                        {STATUS_LABEL[p.status]}
+                      </span>
+                      {p.status === 'CALCULATED' && (p.confirmed_count ?? 0) > 0 && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-700">
+                          재오픈
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-right text-gray-700">
                     {p.total_supply ? formatNumber(Number(p.total_supply)) + '원' : '-'}
@@ -138,15 +149,13 @@ export default function PayrollPage() {
                       <Link href={`/payroll/${p.id}`} className="text-blue-600 text-xs hover:underline">
                         상세 →
                       </Link>
-                      {p.status !== 'CONFIRMED' && (
-                        <button
-                          onClick={() => handleDelete(p)}
-                          disabled={remove.isPending}
-                          className="text-xs text-red-400 hover:text-red-600 disabled:opacity-50"
-                        >
-                          삭제
-                        </button>
-                      )}
+                      <button
+                        onClick={() => handleDelete(p)}
+                        disabled={remove.isPending}
+                        className="text-xs text-red-400 hover:text-red-600 disabled:opacity-50"
+                      >
+                        삭제
+                      </button>
                     </div>
                   </td>
                 </tr>

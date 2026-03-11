@@ -35,6 +35,7 @@ export interface Worker {
   name: string;
   phone?: string;
   trade_type?: string;
+  worker_type: string;
   daily_wage: string;
   bank_name?: string;
   bank_account?: string;
@@ -70,6 +71,7 @@ export interface PayrollPeriod {
   total_supply?: string;
   total_tax?: string;
   total_net?: string;
+  confirmed_count?: number;
   _count?: { payroll_items: number };
 }
 

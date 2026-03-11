@@ -192,6 +192,20 @@ export class AttendanceService {
     return this.prisma.attendanceRecord.delete({ where: { id: recordId } });
   }
 
+  // 현장 최근 출근 작업자 목록 (드롭다운 제안용)
+  async getRecentSiteWorkers(tenantId: string, siteId: string) {
+    const records = await this.prisma.attendanceRecord.findMany({
+      where: { tenant_id: tenantId, site_id: siteId },
+      select: {
+        worker_id: true,
+        worker: { select: { id: true, name: true, trade_type: true, daily_wage: true } },
+      },
+      orderBy: { work_date: 'desc' },
+      distinct: ['worker_id'],
+    });
+    return records.map((r) => r.worker);
+  }
+
   // 날짜별 현장 출근 현황 요약
   async getDailySummary(tenantId: string, siteId: string, date: string) {
     const site = await this.prisma.site.findFirst({

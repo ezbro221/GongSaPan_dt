@@ -22,19 +22,36 @@ export class WorkersService {
   }
 
   async findOne(tenantId: string, workerId: string) {
-    const worker = await this.prisma.worker.findFirst({
-      where: { id: workerId, tenant_id: tenantId },
-      include: {
-        site_workers: {
-          where: { is_active: true },
-          include: {
-            site: { select: { id: true, name: true, status: true } },
+    const [worker, attendanceRecords] = await Promise.all([
+      this.prisma.worker.findFirst({
+        where: { id: workerId, tenant_id: tenantId },
+        include: {
+          site_workers: {
+            where: { is_active: true },
+            include: {
+              site: { select: { id: true, name: true, status: true } },
+            },
           },
         },
-      },
-    });
+      }),
+      this.prisma.attendanceRecord.findMany({
+        where: { worker_id: workerId, tenant_id: tenantId },
+        select: {
+          site_id: true,
+          site: { select: { id: true, name: true, status: true } },
+        },
+        distinct: ['site_id'],
+      }),
+    ]);
     if (!worker) throw new NotFoundException('작업자를 찾을 수 없습니다.');
-    return worker;
+
+    // 배정되지 않았지만 출근 기록이 있는 현장 추가
+    const assignedSiteIds = new Set(worker.site_workers.map((sw) => sw.site.id));
+    const attendance_sites = attendanceRecords
+      .map((r) => r.site)
+      .filter((site) => !assignedSiteIds.has(site.id));
+
+    return { ...worker, attendance_sites };
   }
 
   async create(tenantId: string, dto: CreateWorkerDto) {
@@ -44,6 +61,7 @@ export class WorkersService {
         name:         dto.name,
         phone:        dto.phone,
         trade_type:   dto.trade_type,
+        worker_type:  dto.worker_type ?? 'DAILY',
         daily_wage:   dto.daily_wage,
         bank_name:    dto.bank_name,
         bank_account: dto.bank_account,
