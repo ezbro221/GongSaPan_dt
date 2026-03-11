@@ -7,6 +7,7 @@ import Link from 'next/link';
 import api from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
 import type { Site, Worker } from '@/types';
+import { SearchableSelect } from '@/components/SearchableSelect';
 
 const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', ON_HOLD: '보류' };
 const STATUS_COLOR: Record<string, string> = {
@@ -46,7 +47,7 @@ export default function SiteDetailPage() {
     mutationFn: (data: typeof assignForm) =>
       api.post(`/sites/${id}/workers`, {
         worker_id: data.worker_id,
-        ...(data.daily_wage_override ? { daily_wage_override: Number(data.daily_wage_override) } : {}),
+        ...(data.daily_wage_override ? { daily_wage_override: data.daily_wage_override } : {}),
       }).then((r) => r.data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['site', id] });
@@ -128,16 +129,15 @@ export default function SiteDetailPage() {
               <div className="flex gap-3 items-end">
                 <div className="flex-1">
                   <label className="block text-xs font-medium text-gray-700 mb-1">작업자</label>
-                  <select
+                  <SearchableSelect
+                    options={allWorkers.map((w) => ({
+                      value: w.id,
+                      label: `${w.name}${w.trade_type ? ` (${w.trade_type})` : ''}`,
+                    }))}
                     value={assignForm.worker_id}
-                    onChange={(e) => setAssignForm({ ...assignForm, worker_id: e.target.value })}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                  >
-                    <option value="">선택...</option>
-                    {allWorkers.map((w) => (
-                      <option key={w.id} value={w.id}>{w.name} ({w.trade_type || '-'})</option>
-                    ))}
-                  </select>
+                    onChange={(v) => setAssignForm({ ...assignForm, worker_id: v })}
+                    placeholder="작업자 선택..."
+                  />
                 </div>
                 <div className="w-36">
                   <label className="block text-xs font-medium text-gray-700 mb-1">현장 일당 (선택)</label>

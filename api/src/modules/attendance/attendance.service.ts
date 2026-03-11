@@ -169,6 +169,21 @@ export class AttendanceService {
     return { saved: results.length, work_date: dto.work_date };
   }
 
+  async updateRecord(tenantId: string, recordId: string, weight: string) {
+    const record = await this.prisma.attendanceRecord.findFirst({
+      where: { id: recordId, tenant_id: tenantId },
+    });
+    if (!record) throw new NotFoundException('출근 기록을 찾을 수 없습니다.');
+    return this.prisma.attendanceRecord.update({
+      where: { id: recordId },
+      data: { weight },
+      include: {
+        worker: { select: { id: true, name: true } },
+        site:   { select: { id: true, name: true } },
+      },
+    });
+  }
+
   async deleteRecord(tenantId: string, recordId: string) {
     const record = await this.prisma.attendanceRecord.findFirst({
       where: { id: recordId, tenant_id: tenantId },

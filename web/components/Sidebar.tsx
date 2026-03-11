@@ -58,7 +58,7 @@ export default function Sidebar() {
         <div>
           <div className="text-sm truncate text-white">{user?.name}</div>
           <button
-            onClick={logout}
+            onClick={() => { if (window.confirm('로그아웃 하시겠습니까?')) logout(); }}
             className="text-xs mt-0.5 transition-colors hover:text-white"
             style={{ color: 'rgba(255,255,255,0.5)' }}
           >

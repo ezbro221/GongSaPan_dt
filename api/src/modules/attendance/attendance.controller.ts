@@ -57,6 +57,15 @@ export class AttendanceController {
     return this.attendanceService.bulkCreate(user.tenant_id, user.sub, dto);
   }
 
+  @Patch('attendance/:id')
+  updateRecord(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Body('weight') weight: string,
+  ) {
+    return this.attendanceService.updateRecord(user.tenant_id, id, weight);
+  }
+
   @Delete('attendance/:id')
   deleteRecord(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
     return this.attendanceService.deleteRecord(user.tenant_id, id);

@@ -272,6 +272,62 @@ export class PayrollService {
   // 급여 확정 — 이후 수정 불가
   // ============================================================
 
+  // ============================================================
+  // 급여 기간 삭제 (DRAFT / CALCULATED만 가능)
+  // ============================================================
+
+  async deletePeriod(tenantId: string, periodId: string) {
+    const period = await this.prisma.payrollPeriod.findFirst({
+      where: { id: periodId, tenant_id: tenantId },
+    });
+    if (!period) throw new NotFoundException('급여 기간을 찾을 수 없습니다.');
+    if (period.status === 'CONFIRMED') {
+      throw new BadRequestException('확정된 급여 기간은 삭제할 수 없습니다.');
+    }
+    await this.prisma.payrollItem.deleteMany({ where: { payroll_period_id: periodId } });
+    return this.prisma.payrollPeriod.delete({ where: { id: periodId } });
+  }
+
+  // ============================================================
+  // 급여 항목 일당 수정 (확정 전에만)
+  // ============================================================
+
+  async updateItem(tenantId: string, periodId: string, itemId: string, dailyWage: string) {
+    const period = await this.prisma.payrollPeriod.findFirst({
+      where: { id: periodId, tenant_id: tenantId },
+    });
+    if (!period) throw new NotFoundException('급여 기간을 찾을 수 없습니다.');
+    if (period.status === 'CONFIRMED') {
+      throw new BadRequestException('확정된 급여는 수정할 수 없습니다.');
+    }
+    const item = await this.prisma.payrollItem.findFirst({
+      where: { id: itemId, payroll_period_id: periodId, tenant_id: tenantId },
+    });
+    if (!item) throw new NotFoundException('급여 항목을 찾을 수 없습니다.');
+
+    const newWage      = new Decimal(dailyWage);
+    const weightSum    = new Decimal(item.weight_sum);
+    const supplyAmount = weightSum.times(newWage);
+    const taxAmount    = supplyAmount.times(this.TAX_RATE).toDecimalPlaces(0);
+    const netPayment   = supplyAmount.minus(taxAmount);
+
+    await this.prisma.payrollItem.update({
+      where: { id: itemId },
+      data: { daily_wage: newWage, supply_amount: supplyAmount, tax_amount: taxAmount, net_payment: netPayment },
+    });
+
+    // 기간 합계 재계산
+    const allItems = await this.prisma.payrollItem.findMany({ where: { payroll_period_id: periodId } });
+    const totalSupply = allItems.reduce((s, i) => s.plus(new Decimal(i.supply_amount)), new Decimal(0));
+    const totalTax    = allItems.reduce((s, i) => s.plus(new Decimal(i.tax_amount)),    new Decimal(0));
+    const totalNet    = allItems.reduce((s, i) => s.plus(new Decimal(i.net_payment)),   new Decimal(0));
+
+    return this.prisma.payrollPeriod.update({
+      where: { id: periodId },
+      data: { total_supply: totalSupply, total_tax: totalTax, total_net: totalNet },
+    });
+  }
+
   async confirm(tenantId: string, periodId: string, userId: string) {
     const period = await this.prisma.payrollPeriod.findFirst({
       where: { id: periodId, tenant_id: tenantId },

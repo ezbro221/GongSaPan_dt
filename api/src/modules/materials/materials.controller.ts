@@ -33,6 +33,11 @@ export class MaterialsController {
     return this.materialsService.updateSupplier(user.tenant_id, id, dto);
   }
 
+  @Delete('suppliers/:id')
+  deleteSupplier(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.materialsService.deleteSupplier(user.tenant_id, id);
+  }
+
   // ---- 자재비 기록 ----
 
   @Get('materials')

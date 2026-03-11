@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsDateString, IsEnum, MinLength } from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsEnum, IsNumberString, MinLength } from 'class-validator';
 import { SiteStatus } from '@prisma/client';
 
 export class UpdateSiteDto {
@@ -22,4 +22,8 @@ export class UpdateSiteDto {
   @IsOptional()
   @IsEnum(SiteStatus)
   status?: SiteStatus;
+
+  @IsOptional()
+  @IsNumberString()
+  contract_amount?: string;
 }

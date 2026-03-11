@@ -1,6 +1,7 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import api from '@/lib/api';
@@ -19,6 +20,11 @@ interface PreviewItem {
   weight_detail: Record<string, number>;
 }
 
+interface PayrollItem extends PreviewItem {
+  id: string;
+  worker: { name: string; trade_type: string | null };
+}
+
 interface Preview {
   period: { id: string; period_start: string; period_end: string };
   summary: { worker_count: number; total_supply: number; total_tax: number; total_net: number };
@@ -33,13 +39,21 @@ interface Period {
   total_supply: number | null;
   total_tax: number | null;
   total_net: number | null;
-  payroll_items: (PreviewItem & { worker: { name: string; trade_type: string | null } })[];
+  payroll_items: PayrollItem[];
 }
+
+const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
+const STATUS_COLOR: Record<string, string> = {
+  DRAFT: 'bg-gray-100 text-gray-700',
+  CALCULATED: 'bg-blue-100 text-blue-700',
+  CONFIRMED: 'bg-green-100 text-green-700',
+};
 
 export default function PayrollDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
   const qc = useQueryClient();
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [editWage, setEditWage] = useState('');
 
   const { data: period, isLoading } = useQuery<Period>({
     queryKey: ['payroll', id],
@@ -65,17 +79,20 @@ export default function PayrollDetailPage() {
     },
   });
 
+  const updateItem = useMutation({
+    mutationFn: ({ itemId, dailyWage }: { itemId: string; dailyWage: string }) =>
+      api.patch(`/payroll/periods/${id}/items/${itemId}`, { daily_wage: dailyWage }).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['payroll', id] });
+      setEditingItemId(null);
+      setEditWage('');
+    },
+  });
+
   if (isLoading) return <div className="p-6 text-gray-500 text-sm">로딩 중...</div>;
   if (!period) return <div className="p-6 text-gray-500 text-sm">급여 기간을 찾을 수 없습니다.</div>;
 
-  const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
-  const STATUS_COLOR: Record<string, string> = {
-    DRAFT: 'bg-gray-100 text-gray-700',
-    CALCULATED: 'bg-blue-100 text-blue-700',
-    CONFIRMED: 'bg-green-100 text-green-700',
-  };
-
-  const displayItems: PreviewItem[] = period.status === 'DRAFT' && preview
+  const displayItems: (PreviewItem & { id?: string })[] = period.status === 'DRAFT' && preview
     ? preview.items
     : period.payroll_items.map((item) => ({
         ...item,
@@ -169,6 +186,7 @@ export default function PayrollDetailPage() {
                 <th className="text-right px-4 py-3 font-semibold text-gray-800">공급가</th>
                 <th className="text-right px-4 py-3 font-semibold text-gray-800">세금(3.3%)</th>
                 <th className="text-right px-4 py-3 font-semibold text-gray-800">실지급</th>
+                {period.status === 'CALCULATED' && <th className="px-4 py-3"></th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -177,12 +195,54 @@ export default function PayrollDetailPage() {
                   <td className="px-4 py-3 font-medium">{item.worker_name}</td>
                   <td className="px-4 py-3 text-gray-700">{item.trade_type || '-'}</td>
                   <td className="px-4 py-3 text-right">{Number(item.weight_sum).toFixed(2)}</td>
-                  <td className="px-4 py-3 text-right text-gray-700">{formatNumber(Number(item.daily_wage))}원</td>
+                  <td className="px-4 py-3 text-right text-gray-700">
+                    {editingItemId === item.id ? (
+                      <div className="flex items-center justify-end gap-1">
+                        <input
+                          type="number"
+                          value={editWage}
+                          onChange={(e) => setEditWage(e.target.value)}
+                          className="w-28 border border-blue-400 rounded px-2 py-0.5 text-sm text-right focus:outline-none"
+                          autoFocus
+                        />
+                        <button
+                          onClick={() => updateItem.mutate({ itemId: item.id!, dailyWage: editWage })}
+                          disabled={!editWage || updateItem.isPending}
+                          className="text-xs text-blue-600 hover:text-blue-800 disabled:opacity-50"
+                        >
+                          저장
+                        </button>
+                        <button
+                          onClick={() => { setEditingItemId(null); setEditWage(''); }}
+                          className="text-xs text-gray-500 hover:text-gray-700"
+                        >
+                          취소
+                        </button>
+                      </div>
+                    ) : (
+                      formatNumber(Number(item.daily_wage)) + '원'
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-right">{formatNumber(Number(item.supply_amount))}원</td>
                   <td className="px-4 py-3 text-right text-red-500">{formatNumber(Number(item.tax_amount))}원</td>
                   <td className="px-4 py-3 text-right font-bold text-blue-600">
                     {formatNumber(Number(item.net_payment))}원
                   </td>
+                  {period.status === 'CALCULATED' && (
+                    <td className="px-4 py-3 text-right">
+                      {editingItemId !== item.id && (
+                        <button
+                          onClick={() => {
+                            setEditingItemId(item.id!);
+                            setEditWage(String(Number(item.daily_wage)));
+                          }}
+                          className="text-xs text-gray-500 hover:text-gray-800"
+                        >
+                          수정
+                        </button>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

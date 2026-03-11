@@ -33,6 +33,17 @@ export default function PayrollPage() {
     },
   });
 
+  const remove = useMutation({
+    mutationFn: (id: string) => api.delete(`/payroll/periods/${id}`).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['payrolls'] }),
+  });
+
+  const handleDelete = (p: PayrollPeriod) => {
+    if (window.confirm(`${p.period_start.slice(0, 10)} ~ ${p.period_end.slice(0, 10)} 급여 기간을 삭제하시겠습니까?`)) {
+      remove.mutate(p.id);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     create.mutate(form);
@@ -132,9 +143,20 @@ export default function PayrollPage() {
                     {p.total_net ? formatNumber(Number(p.total_net)) + '원' : '-'}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Link href={`/payroll/${p.id}`} className="text-blue-600 text-xs hover:underline">
-                      상세 →
-                    </Link>
+                    <div className="flex items-center justify-end gap-3">
+                      <Link href={`/payroll/${p.id}`} className="text-blue-600 text-xs hover:underline">
+                        상세 →
+                      </Link>
+                      {p.status !== 'CONFIRMED' && (
+                        <button
+                          onClick={() => handleDelete(p)}
+                          disabled={remove.isPending}
+                          className="text-xs text-red-400 hover:text-red-600 disabled:opacity-50"
+                        >
+                          삭제
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

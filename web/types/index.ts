@@ -26,6 +26,7 @@ export interface Site {
   start_date?: string;
   end_date?: string;
   status: SiteStatus;
+  contract_amount?: string;
   _count?: { site_workers: number };
 }
 
@@ -35,7 +36,6 @@ export interface Worker {
   phone?: string;
   trade_type?: string;
   daily_wage: string;
-  id_number?: string;
   bank_name?: string;
   bank_account?: string;
   is_active: boolean;

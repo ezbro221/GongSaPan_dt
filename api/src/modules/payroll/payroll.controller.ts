@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { PayrollService } from './payroll.service';
 import { CreatePeriodDto } from './dto/create-period.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -37,5 +37,20 @@ export class PayrollController {
   @Post('periods/:id/confirm')
   confirm(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
     return this.payrollService.confirm(user.tenant_id, id, user.sub);
+  }
+
+  @Delete('periods/:id')
+  deletePeriod(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.payrollService.deletePeriod(user.tenant_id, id);
+  }
+
+  @Patch('periods/:id/items/:itemId')
+  updateItem(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Param('itemId') itemId: string,
+    @Body('daily_wage') dailyWage: string,
+  ) {
+    return this.payrollService.updateItem(user.tenant_id, id, itemId, dailyWage);
   }
 }

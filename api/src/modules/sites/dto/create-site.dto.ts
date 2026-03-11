@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsDateString, MinLength } from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsNumberString, MinLength } from 'class-validator';
 
 export class CreateSiteDto {
   @IsString()
@@ -16,4 +16,8 @@ export class CreateSiteDto {
   @IsOptional()
   @IsDateString()
   end_date?: string;
+
+  @IsOptional()
+  @IsNumberString()
+  contract_amount?: string;
 }

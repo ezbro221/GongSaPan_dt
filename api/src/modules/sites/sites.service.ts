@@ -16,6 +16,7 @@ export class SitesService {
     return this.prisma.site.findMany({
       where: {
         tenant_id: tenantId,
+        is_deleted: false,
         ...(status && { status: status as any }),
       },
       include: {
@@ -27,10 +28,19 @@ export class SitesService {
 
   async findOne(tenantId: string, siteId: string) {
     const site = await this.prisma.site.findFirst({
-      where: { id: siteId, tenant_id: tenantId },
+      where: { id: siteId, tenant_id: tenantId, is_deleted: false },
       include: {
         creator: { select: { id: true, name: true } },
         _count: { select: { site_workers: { where: { is_active: true } } } },
+        site_workers: {
+          where: { is_active: true },
+          include: {
+            worker: {
+              select: { id: true, name: true, phone: true, trade_type: true, daily_wage: true },
+            },
+          },
+          orderBy: { assigned_date: 'desc' },
+        },
       },
     });
     if (!site) throw new NotFoundException('현장을 찾을 수 없습니다.');
@@ -40,12 +50,13 @@ export class SitesService {
   async create(tenantId: string, userId: string, dto: CreateSiteDto) {
     return this.prisma.site.create({
       data: {
-        tenant_id:  tenantId,
-        created_by: userId,
-        name:       dto.name,
-        address:    dto.address,
-        start_date: dto.start_date ? new Date(dto.start_date) : undefined,
-        end_date:   dto.end_date   ? new Date(dto.end_date)   : undefined,
+        tenant_id:       tenantId,
+        created_by:      userId,
+        name:            dto.name,
+        address:         dto.address,
+        start_date:      dto.start_date      ? new Date(dto.start_date) : undefined,
+        end_date:        dto.end_date        ? new Date(dto.end_date)   : undefined,
+        contract_amount: dto.contract_amount ?? undefined,
       },
     });
   }
@@ -55,11 +66,12 @@ export class SitesService {
     return this.prisma.site.update({
       where: { id: siteId },
       data: {
-        ...(dto.name       && { name: dto.name }),
-        ...(dto.address    && { address: dto.address }),
-        ...(dto.start_date && { start_date: new Date(dto.start_date) }),
-        ...(dto.end_date   && { end_date: new Date(dto.end_date) }),
-        ...(dto.status     && { status: dto.status }),
+        ...(dto.name             && { name: dto.name }),
+        ...(dto.address    !== undefined && { address: dto.address }),
+        ...(dto.start_date       && { start_date: new Date(dto.start_date) }),
+        ...(dto.end_date         && { end_date: new Date(dto.end_date) }),
+        ...(dto.status           && { status: dto.status }),
+        ...(dto.contract_amount  !== undefined && { contract_amount: dto.contract_amount }),
       },
     });
   }
@@ -68,7 +80,7 @@ export class SitesService {
     await this.findOne(tenantId, siteId);
     return this.prisma.site.update({
       where: { id: siteId },
-      data: { status: 'COMPLETED' },
+      data: { is_deleted: true },
     });
   }
 

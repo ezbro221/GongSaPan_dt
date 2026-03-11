@@ -94,14 +94,16 @@ model User {
 // ============================================================
 
 model Site {
-  id         String     @id @default(uuid())
-  tenant_id  String
-  name       String
-  address    String?
-  start_date DateTime?  @db.Date
-  end_date   DateTime?  @db.Date
-  status     SiteStatus @default(PLANNING)
-  created_by String
+  id              String     @id @default(uuid())
+  tenant_id       String
+  name            String
+  address         String?
+  start_date      DateTime?  @db.Date
+  end_date        DateTime?  @db.Date
+  status          SiteStatus @default(PLANNING)
+  contract_amount Decimal?   @db.Decimal(14, 2)
+  is_deleted      Boolean    @default(false)
+  created_by      String
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt

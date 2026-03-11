@@ -45,6 +45,17 @@ export class MaterialsService {
     });
   }
 
+  async deleteSupplier(tenantId: string, supplierId: string) {
+    const supplier = await this.prisma.supplier.findFirst({
+      where: { id: supplierId, tenant_id: tenantId },
+    });
+    if (!supplier) throw new NotFoundException('공급업체를 찾을 수 없습니다.');
+    return this.prisma.supplier.update({
+      where: { id: supplierId },
+      data: { is_active: false },
+    });
+  }
+
   // ============================================================
   // 자재비 기록
   // ============================================================
