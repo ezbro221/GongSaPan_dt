@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
+import { useCapsLock } from '@/hooks/useCapsLock';
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  const { capsLockOn, onKeyDown, onKeyUp } = useCapsLock();
   const [form, setForm] = useState({
     company_name: '',
     name: '',
@@ -124,9 +126,16 @@ export default function RegisterPage() {
                 minLength={6}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
+                onKeyDown={onKeyDown}
+                onKeyUp={onKeyUp}
                 className="w-full border border-[var(--border-input)] rounded-xl px-4 py-3 text-sm bg-[var(--bg-input)] text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[#E8621A] focus:border-transparent transition-all"
                 placeholder="6자 이상 입력"
               />
+              {capsLockOn && (
+                <p className="mt-1.5 text-xs text-amber-600 flex items-center gap-1">
+                  ⚠ CapsLock이 켜져 있습니다
+                </p>
+              )}
             </div>
             <div>
               <label className="block text-sm font-semibold text-[var(--fg)] mb-2">비밀번호 확인</label>
@@ -135,6 +144,8 @@ export default function RegisterPage() {
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                onKeyDown={onKeyDown}
+                onKeyUp={onKeyUp}
                 className={`w-full border rounded-xl px-4 py-3 text-sm bg-[var(--bg-input)] text-[var(--fg)] focus:outline-none focus:ring-2 focus:border-transparent transition-all ${
                   !passwordMatch ? 'border-red-400 focus:ring-red-400' : 'border-[var(--border-input)] focus:ring-[#E8621A]'
                 }`}

@@ -78,41 +78,41 @@ export default function DashboardPage() {
   return (
     <div className="p-6 max-w-5xl">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-black text-gray-900">대시보드</h1>
-        <p className="text-sm text-gray-500 mt-1">{user?.tenant?.name} 현장 현황</p>
+      <div className="mb-5">
+        <h1 className="text-xl font-black text-gray-900">대시보드</h1>
+        <p className="text-sm text-gray-500 mt-0.5">{user?.tenant?.name} 현장 현황</p>
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <Link href="/sites" className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-shadow">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+        <Link href="/sites" className="bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-shadow">
           <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">진행 중인 현장</div>
-          <div className="mt-3 flex items-end gap-1">
-            <span className="text-3xl font-black" style={{ color: '#E8621A' }}>{activeSites.length}</span>
-            <span className="text-sm text-gray-500 mb-1">개</span>
+          <div className="mt-2 flex items-end gap-1">
+            <span className="text-2xl font-black" style={{ color: '#E8621A' }}>{activeSites.length}</span>
+            <span className="text-sm text-gray-500 mb-0.5">개</span>
           </div>
         </Link>
-        <Link href="/sites" className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-shadow">
+        <Link href="/sites" className="bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-shadow">
           <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">전체 현장</div>
-          <div className="mt-3 flex items-end gap-1">
-            <span className="text-3xl font-black" style={{ color: 'var(--fg)' }}>{sites.length}</span>
-            <span className="text-sm text-gray-500 mb-1">개</span>
+          <div className="mt-2 flex items-end gap-1">
+            <span className="text-2xl font-black" style={{ color: 'var(--fg)' }}>{sites.length}</span>
+            <span className="text-sm text-gray-500 mb-0.5">개</span>
           </div>
         </Link>
-        <Link href="/sites" className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-shadow">
+        <Link href="/sites" className="bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-shadow">
           <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">준공 임박 현장 (2주 내)</div>
-          <div className="mt-3 flex items-end gap-1">
-            <span className="text-3xl font-black" style={{ color: upcomingSites.length > 0 ? '#dc2626' : 'var(--fg)' }}>
+          <div className="mt-2 flex items-end gap-1">
+            <span className="text-2xl font-black" style={{ color: upcomingSites.length > 0 ? '#dc2626' : 'var(--fg)' }}>
               {upcomingSites.length}
             </span>
-            <span className="text-sm text-gray-500 mb-1">개</span>
+            <span className="text-sm text-gray-500 mb-0.5">개</span>
           </div>
         </Link>
       </div>
 
       {/* 비용 요약 with 날짜 범위 */}
-      <div className="bg-white rounded-xl border border-gray-100 p-5 mb-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div className="bg-white rounded-xl border border-gray-100 p-5 mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="font-bold text-gray-900">기간별 비용 현황</h2>
           <div className="flex items-center gap-2 text-sm">
             <input

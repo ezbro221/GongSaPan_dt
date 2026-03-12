@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useCapsLock } from '@/hooks/useCapsLock';
 
 export default function SettingsPage() {
   const { user, updateProfile } = useAuth();
+  const { capsLockOn, onKeyDown, onKeyUp } = useCapsLock();
   const [profileForm, setProfileForm] = useState({ name: '', current_password: '', password: '' });
   const [confirmPassword, setConfirmPassword] = useState('');
   const [profileMsg, setProfileMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -89,6 +91,8 @@ export default function SettingsPage() {
                     type="password"
                     value={profileForm.current_password}
                     onChange={(e) => setProfileForm({ ...profileForm, current_password: e.target.value })}
+                    onKeyDown={onKeyDown}
+                    onKeyUp={onKeyUp}
                     className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E8621A] focus:border-transparent"
                     placeholder="현재 비밀번호"
                   />
@@ -100,9 +104,14 @@ export default function SettingsPage() {
                     minLength={6}
                     value={profileForm.password}
                     onChange={(e) => setProfileForm({ ...profileForm, password: e.target.value })}
+                    onKeyDown={onKeyDown}
+                    onKeyUp={onKeyUp}
                     className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E8621A] focus:border-transparent"
                     placeholder="새 비밀번호"
                   />
+                  {capsLockOn && (
+                    <p className="mt-1.5 text-xs text-amber-600">⚠ CapsLock이 켜져 있습니다</p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">새 비밀번호 확인</label>
@@ -110,6 +119,8 @@ export default function SettingsPage() {
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
+                    onKeyDown={onKeyDown}
+                    onKeyUp={onKeyUp}
                     className={`w-full border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent ${
                       !passwordMatch ? 'border-red-400 focus:ring-red-400' : 'border-gray-300 focus:ring-[#E8621A]'
                     }`}

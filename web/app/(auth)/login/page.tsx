@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
+import { useCapsLock } from '@/hooks/useCapsLock';
 
 const SAVED_EMAIL_KEY = 'gongsa_saved_email';
 
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const [saveEmail, setSaveEmail] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const { capsLockOn, onKeyDown, onKeyUp } = useCapsLock();
 
   useEffect(() => {
     const saved = localStorage.getItem(SAVED_EMAIL_KEY);
@@ -101,9 +103,16 @@ export default function LoginPage() {
                 required
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
+                onKeyDown={onKeyDown}
+                onKeyUp={onKeyUp}
                 className="w-full border border-[var(--border-input)] rounded-xl px-4 py-3 text-sm bg-[var(--bg-input)] text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[#E8621A] focus:border-transparent transition-all"
                 placeholder="••••••••"
               />
+              {capsLockOn && (
+                <p className="mt-1.5 text-xs text-amber-600 flex items-center gap-1">
+                  ⚠ CapsLock이 켜져 있습니다
+                </p>
+              )}
             </div>
 
             {/* Checkboxes */}
