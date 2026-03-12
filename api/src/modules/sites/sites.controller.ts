@@ -5,6 +5,8 @@ import { SitesService } from './sites.service';
 import { CreateSiteDto } from './dto/create-site.dto';
 import { UpdateSiteDto } from './dto/update-site.dto';
 import { AssignWorkerDto } from './dto/assign-worker.dto';
+import { CreateExpenseDto } from './dto/create-expense.dto';
+import { UpdateExpenseDto } from './dto/update-expense.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser, type JwtPayload } from '../../common/decorators/current-user.decorator';
 
@@ -59,5 +61,47 @@ export class SitesController {
     @Param('workerId') workerId: string,
   ) {
     return this.sitesService.removeWorker(user.tenant_id, id, workerId);
+  }
+
+  // ─── 원가 분석 ──────────────────────────────────────────
+
+  @Get(':id/cost-summary')
+  getCostSummary(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.sitesService.getCostSummary(user.tenant_id, id);
+  }
+
+  // ─── 기타비용 CRUD ──────────────────────────────────────
+
+  @Get(':id/expenses')
+  getExpenses(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.sitesService.getExpenses(user.tenant_id, id);
+  }
+
+  @Post(':id/expenses')
+  createExpense(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Body() dto: CreateExpenseDto,
+  ) {
+    return this.sitesService.createExpense(user.tenant_id, id, dto);
+  }
+
+  @Patch(':id/expenses/:expenseId')
+  updateExpense(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Param('expenseId') expenseId: string,
+    @Body() dto: UpdateExpenseDto,
+  ) {
+    return this.sitesService.updateExpense(user.tenant_id, id, expenseId, dto);
+  }
+
+  @Delete(':id/expenses/:expenseId')
+  deleteExpense(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Param('expenseId') expenseId: string,
+  ) {
+    return this.sitesService.deleteExpense(user.tenant_id, id, expenseId);
   }
 }

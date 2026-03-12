@@ -7,6 +7,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateSiteDto } from './dto/create-site.dto';
 import { UpdateSiteDto } from './dto/update-site.dto';
 import { AssignWorkerDto } from './dto/assign-worker.dto';
+import { CreateExpenseDto } from './dto/create-expense.dto';
+import { UpdateExpenseDto } from './dto/update-expense.dto';
 
 @Injectable()
 export class SitesService {
@@ -144,5 +146,113 @@ export class SitesService {
       where: { id: assignment.id },
       data: { is_active: false },
     });
+  }
+
+  // ─── 원가 분석 ──────────────────────────────────────────
+
+  async getCostSummary(tenantId: string, siteId: string) {
+    await this.findOne(tenantId, siteId);
+
+    const siteWorkers = await this.prisma.siteWorker.findMany({
+      where: { site_id: siteId, tenant_id: tenantId },
+      select: { worker_id: true, daily_wage_override: true },
+    });
+    const overrideMap: Record<string, number | null> = {};
+    for (const sw of siteWorkers) {
+      overrideMap[sw.worker_id] = sw.daily_wage_override ? Number(sw.daily_wage_override) : null;
+    }
+
+    const attendance = await this.prisma.attendanceRecord.findMany({
+      where: { site_id: siteId, tenant_id: tenantId },
+      include: { worker: { select: { daily_wage: true } } },
+    });
+
+    const materials = await this.prisma.materialEntry.findMany({
+      where: { site_id: siteId, tenant_id: tenantId },
+      select: { entry_date: true, total_amount: true },
+    });
+
+    const expenses = await this.prisma.siteExpense.findMany({
+      where: { site_id: siteId, tenant_id: tenantId },
+      select: { expense_date: true, amount: true },
+    });
+
+    const monthly: Record<string, { month: string; labor: number; material: number; other: number }> = {};
+    const getMonth = (date: Date) => new Date(date).toISOString().slice(0, 7);
+
+    for (const rec of attendance) {
+      const month = getMonth(rec.work_date);
+      if (!monthly[month]) monthly[month] = { month, labor: 0, material: 0, other: 0 };
+      const wage = overrideMap[rec.worker_id] ?? Number(rec.worker.daily_wage);
+      monthly[month].labor += Number(rec.weight) * wage;
+    }
+
+    for (const m of materials) {
+      const month = getMonth(m.entry_date);
+      if (!monthly[month]) monthly[month] = { month, labor: 0, material: 0, other: 0 };
+      monthly[month].material += Number(m.total_amount);
+    }
+
+    for (const e of expenses) {
+      const month = getMonth(e.expense_date);
+      if (!monthly[month]) monthly[month] = { month, labor: 0, material: 0, other: 0 };
+      monthly[month].other += Number(e.amount);
+    }
+
+    const monthlyData = Object.values(monthly).sort((a, b) => a.month.localeCompare(b.month));
+    const totals = monthlyData.reduce(
+      (acc, m) => ({ labor: acc.labor + m.labor, material: acc.material + m.material, other: acc.other + m.other }),
+      { labor: 0, material: 0, other: 0 },
+    );
+
+    return { monthly: monthlyData, totals };
+  }
+
+  // ─── 기타비용 CRUD ──────────────────────────────────────
+
+  async getExpenses(tenantId: string, siteId: string) {
+    await this.findOne(tenantId, siteId);
+    return this.prisma.siteExpense.findMany({
+      where: { site_id: siteId, tenant_id: tenantId },
+      orderBy: { expense_date: 'desc' },
+    });
+  }
+
+  async createExpense(tenantId: string, siteId: string, dto: CreateExpenseDto) {
+    await this.findOne(tenantId, siteId);
+    return this.prisma.siteExpense.create({
+      data: {
+        tenant_id: tenantId,
+        site_id: siteId,
+        label: dto.label,
+        amount: dto.amount,
+        expense_date: new Date(dto.expense_date),
+        note: dto.note,
+      },
+    });
+  }
+
+  async updateExpense(tenantId: string, siteId: string, expenseId: string, dto: UpdateExpenseDto) {
+    const expense = await this.prisma.siteExpense.findFirst({
+      where: { id: expenseId, site_id: siteId, tenant_id: tenantId },
+    });
+    if (!expense) throw new NotFoundException('기타비용을 찾을 수 없습니다.');
+    return this.prisma.siteExpense.update({
+      where: { id: expenseId },
+      data: {
+        ...(dto.label && { label: dto.label }),
+        ...(dto.amount !== undefined && { amount: dto.amount }),
+        ...(dto.expense_date && { expense_date: new Date(dto.expense_date) }),
+        ...(dto.note !== undefined && { note: dto.note }),
+      },
+    });
+  }
+
+  async deleteExpense(tenantId: string, siteId: string, expenseId: string) {
+    const expense = await this.prisma.siteExpense.findFirst({
+      where: { id: expenseId, site_id: siteId, tenant_id: tenantId },
+    });
+    if (!expense) throw new NotFoundException('기타비용을 찾을 수 없습니다.');
+    return this.prisma.siteExpense.delete({ where: { id: expenseId } });
   }
 }

@@ -14,7 +14,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import type { Site, Worker } from '@/types';
+import type { Site, Worker, SiteExpense, CostSummary } from '@/types';
 
 // ─── 타입 ────────────────────────────────────────────────
 export type SiteFormState = {
@@ -109,4 +109,47 @@ export function useSiteDetail(id: string) {
   });
 
   return { site, isLoading, assign, removeWorker, changeStatus };
+}
+
+// ─── useSiteCost ─────────────────────────────────────────
+export function useSiteCost(siteId: string) {
+  const qc = useQueryClient();
+
+  const { data: costSummary, isLoading: costLoading } = useQuery<CostSummary>({
+    queryKey: ['site-cost', siteId],
+    queryFn: () => api.get(`/sites/${siteId}/cost-summary`).then((r) => r.data),
+  });
+
+  const { data: expenses = [] } = useQuery<SiteExpense[]>({
+    queryKey: ['site-expenses', siteId],
+    queryFn: () => api.get(`/sites/${siteId}/expenses`).then((r) => r.data),
+  });
+
+  const createExpense = useMutation({
+    mutationFn: (data: { label: string; amount: string; expense_date: string; note?: string }) =>
+      api.post(`/sites/${siteId}/expenses`, data).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['site-expenses', siteId] });
+      qc.invalidateQueries({ queryKey: ['site-cost', siteId] });
+    },
+  });
+
+  const updateExpense = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: { label?: string; amount?: string; expense_date?: string; note?: string } }) =>
+      api.patch(`/sites/${siteId}/expenses/${id}`, data).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['site-expenses', siteId] });
+      qc.invalidateQueries({ queryKey: ['site-cost', siteId] });
+    },
+  });
+
+  const deleteExpense = useMutation({
+    mutationFn: (id: string) => api.delete(`/sites/${siteId}/expenses/${id}`).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['site-expenses', siteId] });
+      qc.invalidateQueries({ queryKey: ['site-cost', siteId] });
+    },
+  });
+
+  return { costSummary, costLoading, expenses, createExpense, updateExpense, deleteExpense };
 }

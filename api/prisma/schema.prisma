@@ -66,6 +66,7 @@ model Tenant {
   attendance_code_rules AttendanceCodeRule[]
   suppliers             Supplier[]
   payroll_periods       PayrollPeriod[]
+  site_expenses         SiteExpense[]
 
   @@map("tenants")
 }
@@ -124,6 +125,7 @@ model Site {
   site_workers       SiteWorker[]
   attendance_records AttendanceRecord[]
   material_entries   MaterialEntry[]
+  site_expenses      SiteExpense[]
 
   @@index([tenant_id])
   @@index([tenant_id, status])
@@ -352,6 +354,29 @@ model MaterialEntry {
   @@index([tenant_id, site_id])
   @@index([tenant_id, site_id, entry_date])
   @@map("material_entries")
+}
+
+// ============================================================
+// SITE EXPENSES — 현장 기타비용
+// ============================================================
+
+model SiteExpense {
+  id           String   @id @default(uuid())
+  tenant_id    String
+  site_id      String
+  label        String
+  amount       Decimal  @db.Decimal(14, 2)
+  expense_date DateTime @db.Date
+  note         String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenant_id], references: [id])
+  site   Site   @relation(fields: [site_id], references: [id])
+
+  @@index([tenant_id, site_id])
+  @@map("site_expenses")
 }
 
 // ============================================================

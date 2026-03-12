@@ -26,9 +26,21 @@ export default function WorkersPage() {
   const [editingWorker, setEditingWorker] = useState<Worker | null>(null);
   const [form, setForm] = useState<WorkerFormState>(EMPTY_FORM);
   const [deleteTarget, setDeleteTarget] = useState<Worker | null>(null);
+  const [search, setSearch] = useState('');
 
   // 데이터 (훅)
   const { workers, isLoading, create, update, remove } = useWorkers();
+
+  const filteredWorkers = search.trim()
+    ? workers.filter((w) => {
+        const q = search.trim().toLowerCase();
+        return (
+          w.name.toLowerCase().includes(q) ||
+          (w.trade_type ?? '').toLowerCase().includes(q) ||
+          (w.phone ?? '').includes(q)
+        );
+      })
+    : workers;
 
   // ─── 핸들러 ─────────────────────────────────────────────
   const closeForm = () => {
@@ -72,7 +84,7 @@ export default function WorkersPage() {
         onConfirm={() => { if (deleteTarget) remove.mutate(deleteTarget.id); setDeleteTarget(null); }}
         onCancel={() => setDeleteTarget(null)}
       />
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <h1 className="text-xl font-bold text-gray-900">작업자 관리</h1>
         <button
           onClick={() => { setEditingWorker(null); setForm(EMPTY_FORM); setShowForm(true); }}
@@ -80,6 +92,24 @@ export default function WorkersPage() {
         >
           + 작업자 등록
         </button>
+      </div>
+
+      <div className="relative mb-4">
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+        </svg>
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="이름, 직종, 연락처로 검색"
+          className="w-full max-w-sm pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        {search && (
+          <button onClick={() => setSearch('')} className="absolute left-[19.5rem] top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs">
+            ✕
+          </button>
+        )}
       </div>
 
       {showForm && (
@@ -127,6 +157,11 @@ export default function WorkersPage() {
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+          {filteredWorkers.length === 0 ? (
+            <div className="p-12 text-center">
+              <p className="text-gray-500 text-sm">"{search}"에 해당하는 작업자가 없습니다.</p>
+            </div>
+          ) : (
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
@@ -138,7 +173,7 @@ export default function WorkersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {workers.map((w) => (
+              {filteredWorkers.map((w) => (
                 <tr key={w.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
                     <Link href={`/workers/${w.id}`} className="text-blue-600 hover:underline font-medium">
@@ -164,6 +199,7 @@ export default function WorkersPage() {
               ))}
             </tbody>
           </table>
+          )}
         </div>
       )}
     </div>

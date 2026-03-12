@@ -132,3 +132,18 @@ html.dark .hover\:bg-gray-50:hover { background-color: rgba(255,255,255,0.03) !i
 .border-blue-600 { border-color: #E8621A !important; }
 .bg-blue-100 { background-color: #fff1eb !important; }
 .text-blue-700 { color: #c0430e !important; }
+
+/* ─────────────────────────────────────────
+   Print styles
+───────────────────────────────────────── */
+@media print {
+  /* 사이드바, 헤더 등 레이아웃 숨김 */
+  aside, nav, header { display: none !important; }
+  /* 배경색 제거 */
+  body { background: white !important; }
+  /* 모든 색상 오버라이드 해제 */
+  .bg-blue-600  { background-color: #E8621A !important; }
+  .text-blue-700 { color: #1d4ed8 !important; }
+  /* 인쇄 시 테두리 유지 */
+  .print\:border-gray-300 { border-color: #d1d5db !important; }
+}

@@ -124,3 +124,23 @@ export interface Supplier {
   phone?: string;
   business_number?: string;
 }
+
+export interface SiteExpense {
+  id: string;
+  label: string;
+  amount: string;
+  expense_date: string;
+  note?: string;
+}
+
+export interface CostMonthly {
+  month: string;
+  labor: number;
+  material: number;
+  other: number;
+}
+
+export interface CostSummary {
+  monthly: CostMonthly[];
+  totals: { labor: number; material: number; other: number };
+}
