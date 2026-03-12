@@ -593,18 +593,24 @@ export default function AttendancePage() {
           {records.length > 0 && (
             <div className="flex justify-end mb-3">
               <button
-                onClick={() =>
+                onClick={() => {
+                  const totalWeight = records.reduce((sum, r) => sum + Number(r.weight), 0);
                   downloadCSV(
                     `출근기록_${viewDate}.csv`,
-                    ['날짜', '작업자', '현장', '가중치'],
-                    records.map((r) => [
-                      r.work_date.slice(0, 10),
-                      r.worker?.name || '',
-                      r.site?.name || '',
-                      r.weight,
-                    ]),
-                  )
-                }
+                    ['날짜', '작업자', '직종', '현장', '출근코드', '가중치(일)'],
+                    [
+                      ...records.map((r) => [
+                        r.work_date.slice(0, 10),
+                        r.worker?.name || '',
+                        r.worker?.trade_type || '',
+                        r.site?.name || '',
+                        r.attendance_code,
+                        Number(r.weight).toFixed(2),
+                      ]),
+                      ['', '', '', '', '합계', totalWeight.toFixed(2)],
+                    ],
+                  );
+                }}
                 className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
               >
                 CSV 내보내기

@@ -159,23 +159,40 @@ export default function PayrollDetailPage() {
             {(period.status === 'CALCULATED' || period.status === 'CONFIRMED') && period.payroll_items.length > 0 && (
               <>
                 <button
-                  onClick={() =>
+                  onClick={() => {
+                    const fmt = (n: number) => n.toLocaleString('ko-KR');
+                    const items = period.payroll_items;
+                    const periodLabel = `${period.period_start.slice(0, 10)} ~ ${period.period_end.slice(0, 10)}`;
+                    const totals = items.reduce(
+                      (acc, i) => ({
+                        weight: acc.weight + Number(i.weight_sum),
+                        supply: acc.supply + Number(i.supply_amount),
+                        tax: acc.tax + Number(i.tax_amount),
+                        net: acc.net + Number(i.net_payment),
+                      }),
+                      { weight: 0, supply: 0, tax: 0, net: 0 },
+                    );
                     downloadCSV(
                       `급여내역_${period.period_start.slice(0, 10)}_${period.period_end.slice(0, 10)}.csv`,
-                      ['작업자', '지급기간', '총공수', '일급', '총지급액', '공제', '실지급액', '은행', '계좌번호'],
-                      period.payroll_items.map((item) => [
-                        item.worker.name,
-                        `${period.period_start.slice(0, 10)} ~ ${period.period_end.slice(0, 10)}`,
-                        Number(item.weight_sum).toFixed(2),
-                        Number(item.daily_wage),
-                        Number(item.supply_amount),
-                        Number(item.tax_amount),
-                        Number(item.net_payment),
-                        item.worker.bank_name || '',
-                        item.worker.bank_account || '',
-                      ]),
-                    )
-                  }
+                      ['작업자', '직종', '지급기간', '총공수(일)', '일급(원)', '총지급액(원)', '공제(원)', '실지급액(원)', '은행', '계좌번호'],
+                      [
+                        ...items.map((item) => [
+                          item.worker.name,
+                          item.worker.trade_type || '',
+                          periodLabel,
+                          Number(item.weight_sum).toFixed(2),
+                          fmt(Number(item.daily_wage)),
+                          fmt(Number(item.supply_amount)),
+                          fmt(Number(item.tax_amount)),
+                          fmt(Number(item.net_payment)),
+                          item.worker.bank_name || '',
+                          item.worker.bank_account || '',
+                        ]),
+                        ['', '', '', '', '', '', '', '', '', ''],
+                        ['합계', '', `${items.length}명`, totals.weight.toFixed(2), '', fmt(totals.supply), fmt(totals.tax), fmt(totals.net), '', ''],
+                      ],
+                    );
+                  }}
                   className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-lg hover:bg-gray-200 flex items-center gap-1.5"
                 >
                   CSV 내보내기
