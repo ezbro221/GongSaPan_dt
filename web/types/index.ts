@@ -2,19 +2,33 @@ export interface Tenant {
   id: string;
   name: string;
   slug: string;
+  invite_code?: string;
 }
+
+export type UserRole = 'OWNER' | 'EMPLOYEE' | 'ADMIN' | 'MANAGER' | 'VIEWER';
+export type UserStatus = 'ACTIVE' | 'PENDING' | 'REJECTED';
 
 export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'OWNER' | 'ADMIN' | 'MANAGER' | 'VIEWER';
+  role: UserRole;
+  status: UserStatus;
   tenant: Tenant;
 }
 
+export interface EmployeeUser {
+  id: string;
+  name: string;
+  email: string;
+  created_at: string;
+}
+
 export interface AuthResponse {
-  access_token: string;
-  user: User;
+  access_token?: string;
+  user?: User;
+  pending?: boolean;
+  message?: string;
 }
 
 export type SiteStatus = 'PLANNING' | 'ACTIVE' | 'PAUSED' | 'COMPLETED';
