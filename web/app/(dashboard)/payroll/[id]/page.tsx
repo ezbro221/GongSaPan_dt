@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { formatNumber } from '@/lib/utils';
 import { usePayrollDetail, type PayrollPreviewItem, type PayrollItem } from '@/hooks/usePayroll';
+import ConfirmModal from '@/components/ConfirmModal';
 
 // ─── 상수 ────────────────────────────────────────────────
 const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
@@ -69,6 +70,7 @@ export default function PayrollDetailPage() {
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [editWage, setEditWage]           = useState('');
   const [showReopenModal, setShowReopenModal] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   // 데이터 (훅)
   const {
@@ -103,6 +105,20 @@ export default function PayrollDetailPage() {
 
   return (
     <>
+      {/* 급여 확정 모달 */}
+      <ConfirmModal
+        isOpen={showConfirmModal}
+        title="급여 확정"
+        message={`급여를 확정하면 수정할 수 없습니다.\n확정하시겠습니까?`}
+        confirmLabel={isReopened ? '재확정' : '확정'}
+        variant="default"
+        onConfirm={() => {
+          setShowConfirmModal(false);
+          confirmMutation.mutate(undefined, { onSuccess: () => toast.success('급여가 확정되었습니다.') });
+        }}
+        onCancel={() => setShowConfirmModal(false)}
+      />
+
       {/* 재오픈 모달 */}
       {showReopenModal && (
         <ReopenModal
@@ -162,11 +178,7 @@ export default function PayrollDetailPage() {
                   </button>
                 )}
                 <button
-                  onClick={() => {
-                    if (window.confirm('급여를 확정하면 수정할 수 없습니다. 확정하시겠습니까?')) {
-                      confirmMutation.mutate(undefined, { onSuccess: () => toast.success('급여가 확정되었습니다.') });
-                    }
-                  }}
+                  onClick={() => setShowConfirmModal(true)}
                   disabled={confirmMutation.isPending}
                   className="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >

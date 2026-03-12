@@ -9,6 +9,7 @@ import { useSuppliers, type SupplierFormState } from '@/hooks/useSuppliers';
 import { useSites } from '@/hooks/useSites';
 import { SearchableSelect } from '@/components/SearchableSelect';
 import type { Supplier } from '@/types';
+import ConfirmModal from '@/components/ConfirmModal';
 
 export default function MaterialsPage() {
   // ─── UI 상태 ───────────────────────────────────────────
@@ -36,6 +37,10 @@ export default function MaterialsPage() {
   const [supplierForm, setSupplierForm] = useState<SupplierFormState>({ name: '', contact_name: '', phone: '', business_number: '' });
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
   const [editSupplierForm, setEditSupplierForm] = useState<SupplierFormState>({ name: '', contact_name: '', phone: '', business_number: '' });
+
+  /* 삭제 확인 모달 */
+  const [deleteMaterialId, setDeleteMaterialId] = useState<string | null>(null);
+  const [deleteSupplierTarget, setDeleteSupplierTarget] = useState<Supplier | null>(null);
 
   // ─── 데이터 (훅) ──────────────────────────────────────
   const { sites } = useSites();
@@ -113,6 +118,22 @@ export default function MaterialsPage() {
 
   return (
     <div className="p-6">
+      <ConfirmModal
+        isOpen={!!deleteMaterialId}
+        title="자재비 삭제"
+        message="자재비 기록을 삭제하시겠습니까?"
+        confirmLabel="삭제"
+        onConfirm={() => { if (deleteMaterialId) remove.mutate(deleteMaterialId); setDeleteMaterialId(null); }}
+        onCancel={() => setDeleteMaterialId(null)}
+      />
+      <ConfirmModal
+        isOpen={!!deleteSupplierTarget}
+        title="공급업체 삭제"
+        message={`"${deleteSupplierTarget?.name}" 공급업체를 삭제하시겠습니까?`}
+        confirmLabel="삭제"
+        onConfirm={() => { if (deleteSupplierTarget) deleteSupplier.mutate(deleteSupplierTarget.id); setDeleteSupplierTarget(null); }}
+        onCancel={() => setDeleteSupplierTarget(null)}
+      />
       <h1 className="text-xl font-bold text-gray-900 mb-6">자재비 관리</h1>
 
       <div className="flex gap-1 border-b border-gray-200 mb-6">
@@ -387,7 +408,7 @@ export default function MaterialsPage() {
                               </button>
                               <button
                                 onClick={() => {
-                                  if (window.confirm('자재비 기록을 삭제하시겠습니까?')) remove.mutate(m.id);
+                                  setDeleteMaterialId(m.id);
                                 }}
                                 className="text-xs text-red-400 hover:text-red-600"
                               >
@@ -480,9 +501,7 @@ export default function MaterialsPage() {
                             </button>
                             <button
                               onClick={() => {
-                                if (window.confirm(`"${s.name}" 공급업체를 삭제하시겠습니까?`)) {
-                                  deleteSupplier.mutate(s.id);
-                                }
+                                setDeleteSupplierTarget(s);
                               }}
                               className="text-xs text-red-400 hover:text-red-600"
                             >

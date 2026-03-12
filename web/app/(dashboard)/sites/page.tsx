@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { formatNumber } from '@/lib/utils';
 import { useSites, type SiteFormState } from '@/hooks/useSites';
 import type { Site } from '@/types';
+import ConfirmModal from '@/components/ConfirmModal';
 
 // ─── 상수 ────────────────────────────────────────────────
 const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', PAUSED: '보류' };
@@ -24,6 +25,7 @@ export default function SitesPage() {
   const [form, setForm] = useState<SiteFormState>(EMPTY_FORM);
   const [editingSite, setEditingSite] = useState<Site | null>(null);
   const [searchName, setSearchName] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<Site | null>(null);
 
   // 데이터 (훅)
   const { sites, isLoading, create, update, remove } = useSites();
@@ -57,11 +59,7 @@ export default function SitesPage() {
     }
   };
 
-  const handleDelete = (site: Site) => {
-    if (window.confirm(`"${site.name}" 현장을 삭제하시겠습니까?`)) {
-      remove.mutate(site.id);
-    }
-  };
+  const handleDelete = (site: Site) => setDeleteTarget(site);
 
   const filteredSites = sites.filter((s) =>
     s.name.toLowerCase().includes(searchName.toLowerCase()),
@@ -70,6 +68,14 @@ export default function SitesPage() {
   // ─── 렌더 ──────────────────────────────────────────────
   return (
     <div className="p-6">
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="현장 삭제"
+        message={`"${deleteTarget?.name}" 현장을 삭제하시겠습니까?`}
+        confirmLabel="삭제"
+        onConfirm={() => { if (deleteTarget) remove.mutate(deleteTarget.id); setDeleteTarget(null); }}
+        onCancel={() => setDeleteTarget(null)}
+      />
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-xl font-bold text-gray-900">현장 관리</h1>
         <div className="flex items-center gap-3">

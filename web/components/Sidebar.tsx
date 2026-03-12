@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import ThemeToggle from './ThemeToggle';
+import ConfirmModal from './ConfirmModal';
 
 const navItems = [
   { href: '/dashboard', label: '대시보드', icon: '📊' },
@@ -18,8 +20,19 @@ const navItems = [
 export default function Sidebar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   return (
+    <>
+    <ConfirmModal
+      isOpen={showLogoutModal}
+      title="로그아웃"
+      message="로그아웃 하시겠습니까?"
+      confirmLabel="로그아웃"
+      variant="default"
+      onConfirm={() => { setShowLogoutModal(false); logout(); }}
+      onCancel={() => setShowLogoutModal(false)}
+    />
     <aside
       className="w-56 min-h-screen flex flex-col shrink-0"
       style={{ backgroundColor: 'var(--sidebar-bg)' }}
@@ -60,7 +73,7 @@ export default function Sidebar() {
         <div>
           <div className="text-sm truncate text-white">{user?.name}</div>
           <button
-            onClick={() => { if (window.confirm('로그아웃 하시겠습니까?')) logout(); }}
+            onClick={() => setShowLogoutModal(true)}
             className="text-xs mt-0.5 transition-colors hover:text-white"
             style={{ color: 'rgba(255,255,255,0.5)' }}
           >
@@ -69,5 +82,6 @@ export default function Sidebar() {
         </div>
       </div>
     </aside>
+    </>
   );
 }

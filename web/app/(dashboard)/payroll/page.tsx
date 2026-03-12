@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { formatNumber } from '@/lib/utils';
 import { usePayrollPeriods } from '@/hooks/usePayroll';
 import type { PayrollPeriod } from '@/types';
+import ConfirmModal from '@/components/ConfirmModal';
 
 // ─── 상수 ────────────────────────────────────────────────
 const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
@@ -19,20 +20,13 @@ export default function PayrollPage() {
   // UI 상태
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ period_start: '', period_end: '' });
+  const [deleteTarget, setDeleteTarget] = useState<PayrollPeriod | null>(null);
 
   // 데이터 (훅)
   const { periods, isLoading, create, remove } = usePayrollPeriods();
 
   // ─── 핸들러 ─────────────────────────────────────────────
-  const handleDelete = (p: PayrollPeriod) => {
-    const range = `${p.period_start.slice(0, 10)} ~ ${p.period_end.slice(0, 10)}`;
-    const msg = p.status === 'CONFIRMED'
-      ? `[확정된 급여] ${range}\n\n확정 이력과 급여 데이터가 모두 삭제됩니다.\n정말 삭제하시겠습니까?`
-      : `${range} 급여 기간을 삭제하시겠습니까?`;
-    if (window.confirm(msg)) {
-      remove.mutate(p.id);
-    }
-  };
+  const handleDelete = (p: PayrollPeriod) => setDeleteTarget(p);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,8 +38,22 @@ export default function PayrollPage() {
     });
   };
 
+  const deleteRange = deleteTarget ? `${deleteTarget.period_start.slice(0, 10)} ~ ${deleteTarget.period_end.slice(0, 10)}` : '';
+  const deleteMsg = deleteTarget?.status === 'CONFIRMED'
+    ? `[확정된 급여] ${deleteRange}\n\n확정 이력과 급여 데이터가 모두 삭제됩니다.\n정말 삭제하시겠습니까?`
+    : `${deleteRange} 급여 기간을 삭제하시겠습니까?`;
+
   return (
     <div className="p-6">
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="급여 기간 삭제"
+        message={deleteMsg}
+        confirmLabel="삭제"
+        variant={deleteTarget?.status === 'CONFIRMED' ? 'warning' : 'danger'}
+        onConfirm={() => { if (deleteTarget) remove.mutate(deleteTarget.id); setDeleteTarget(null); }}
+        onCancel={() => setDeleteTarget(null)}
+      />
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-xl font-bold text-gray-900">급여 관리</h1>
         <button

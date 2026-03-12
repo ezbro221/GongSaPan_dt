@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { formatNumber } from '@/lib/utils';
 import { useWorkers, type WorkerFormState } from '@/hooks/useWorkers';
 import type { Worker } from '@/types';
+import ConfirmModal from '@/components/ConfirmModal';
 
 // ─── 상수 ────────────────────────────────────────────────
 const EMPTY_FORM: WorkerFormState = { name: '', phone: '', trade_type: '', worker_type: 'REGULAR', daily_wage: '', bank_name: '', bank_account: '' };
@@ -24,6 +25,7 @@ export default function WorkersPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingWorker, setEditingWorker] = useState<Worker | null>(null);
   const [form, setForm] = useState<WorkerFormState>(EMPTY_FORM);
+  const [deleteTarget, setDeleteTarget] = useState<Worker | null>(null);
 
   // 데이터 (훅)
   const { workers, isLoading, create, update, remove } = useWorkers();
@@ -58,14 +60,18 @@ export default function WorkersPage() {
     }
   };
 
-  const handleDelete = (w: Worker) => {
-    if (window.confirm(`"${w.name}" 작업자를 삭제하시겠습니까?`)) {
-      remove.mutate(w.id);
-    }
-  };
+  const handleDelete = (w: Worker) => setDeleteTarget(w);
 
   return (
     <div className="p-6">
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="작업자 삭제"
+        message={`"${deleteTarget?.name}" 작업자를 삭제하시겠습니까?`}
+        confirmLabel="삭제"
+        onConfirm={() => { if (deleteTarget) remove.mutate(deleteTarget.id); setDeleteTarget(null); }}
+        onCancel={() => setDeleteTarget(null)}
+      />
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-xl font-bold text-gray-900">작업자 관리</h1>
         <button
