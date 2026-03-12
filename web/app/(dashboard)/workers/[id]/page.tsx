@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { formatNumber } from '@/lib/utils';
+import { downloadWorkerAttendanceXLSX } from '@/lib/xlsx-export';
 import { useWorkerDetail } from '@/hooks/useWorkers';
 
 // ─── 유틸 ────────────────────────────────────────────────
@@ -200,6 +201,27 @@ export default function WorkerDetailPage() {
               onChange={(e) => setTo(e.target.value)}
               className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
             />
+            {attendance.length > 0 && (
+              <button
+                onClick={() =>
+                  downloadWorkerAttendanceXLSX(
+                    `출근기록_${worker?.name}_${from}_${to}.xlsx`,
+                    worker?.name ?? '',
+                    `${from} ~ ${to}`,
+                    attendance.map((rec) => ({
+                      date: rec.work_date.slice(0, 10),
+                      site: rec.site.name,
+                      code: rec.attendance_code,
+                      weight: Number(rec.weight),
+                      note: rec.note || '',
+                    })),
+                  )
+                }
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 whitespace-nowrap"
+              >
+                엑셀 내보내기
+              </button>
+            )}
           </div>
         </div>
 

@@ -230,3 +230,60 @@ export function downloadPayrollXLSX(
   XLSXStyle.utils.book_append_sheet(wb, ws, '급여내역');
   saveXLSX(wb, filename);
 }
+
+// ─── 작업자별 출근 기록 XLSX ──────────────────────────────
+export interface WorkerAttendanceExportRow {
+  date: string;
+  site: string;
+  code: string;
+  weight: number;
+  note: string;
+}
+
+export function downloadWorkerAttendanceXLSX(
+  filename: string,
+  workerName: string,
+  dateRange: string,
+  rows: WorkerAttendanceExportRow[],
+) {
+  const COLS = 4;
+  const total = rows.reduce((s, r) => s + r.weight, 0);
+
+  const aoa: unknown[][] = [
+    [workerName + ' 출근 기록', '', '', ''],
+    [dateRange, '', '', ''],
+    ['', '', '', ''],
+    ['날짜', '현장', '출근코드', '공수(일)'],
+    ...rows.map((r) => [r.date, r.site, r.code, r.weight]),
+    ['', '', '합 계', total],
+  ];
+
+  const ws = XLSXStyle.utils.aoa_to_sheet(aoa);
+
+  ws['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: COLS - 1 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: COLS - 1 } },
+  ];
+  ws['!rows'] = [{ hpt: 34 }, { hpt: 16 }, { hpt: 6 }, { hpt: 22 }];
+  ws['!cols'] = [{ wch: 13 }, { wch: 20 }, { wch: 10 }, { wch: 10 }];
+
+  styleRow(ws, 0, COLS, S.title);
+  styleRow(ws, 1, COLS, S.info);
+  styleRow(ws, 3, COLS, S.header);
+
+  rows.forEach((_, i) => {
+    const r = 4 + i;
+    const base = i % 2 === 0 ? S.odd : S.even;
+    for (let c = 0; c < COLS - 1; c++) styleCell(ws, r, c, base);
+    styleCell(ws, r, 3, { ...base, alignment: { horizontal: 'right', vertical: 'center' } }, '0.00');
+  });
+
+  const lastRow = aoa.length - 1;
+  for (let c = 0; c < COLS; c++) {
+    styleCell(ws, lastRow, c, c === 3 ? S.totalRight : S.total, c === 3 ? '0.00' : undefined);
+  }
+
+  const wb = XLSXStyle.utils.book_new();
+  XLSXStyle.utils.book_append_sheet(wb, ws, '출근기록');
+  saveXLSX(wb, filename);
+}

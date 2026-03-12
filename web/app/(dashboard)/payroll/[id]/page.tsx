@@ -181,7 +181,7 @@ export default function PayrollDetailPage() {
                   }}
                   className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-lg hover:bg-gray-200 flex items-center gap-1.5"
                 >
-                  CSV 내보내기
+                  엑셀 내보내기
                 </button>
                 <Link
                   href={`/payroll/${id}/print`}
