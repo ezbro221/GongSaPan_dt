@@ -67,6 +67,7 @@ model Tenant {
   suppliers             Supplier[]
   payroll_periods       PayrollPeriod[]
   site_expenses         SiteExpense[]
+  site_day_notes        SiteDayNote[]
 
   @@map("tenants")
 }
@@ -126,6 +127,7 @@ model Site {
   attendance_records AttendanceRecord[]
   material_entries   MaterialEntry[]
   site_expenses      SiteExpense[]
+  site_day_notes     SiteDayNote[]
 
   @@index([tenant_id])
   @@index([tenant_id, status])
@@ -377,6 +379,28 @@ model SiteExpense {
 
   @@index([tenant_id, site_id])
   @@map("site_expenses")
+}
+
+// ============================================================
+// SITE DAY NOTES — 현장 일별 메모
+// ============================================================
+
+model SiteDayNote {
+  id        String   @id @default(uuid())
+  tenant_id String
+  site_id   String
+  note_date DateTime @db.Date
+  content   String
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenant_id], references: [id])
+  site   Site   @relation(fields: [site_id], references: [id])
+
+  @@unique([tenant_id, site_id, note_date])
+  @@index([tenant_id, site_id])
+  @@map("site_day_notes")
 }
 
 // ============================================================

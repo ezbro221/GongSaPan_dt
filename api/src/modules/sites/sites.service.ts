@@ -9,6 +9,7 @@ import { UpdateSiteDto } from './dto/update-site.dto';
 import { AssignWorkerDto } from './dto/assign-worker.dto';
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
+import { UpsertNoteDto } from './dto/upsert-note.dto';
 
 @Injectable()
 export class SitesService {
@@ -254,5 +255,36 @@ export class SitesService {
     });
     if (!expense) throw new NotFoundException('기타비용을 찾을 수 없습니다.');
     return this.prisma.siteExpense.delete({ where: { id: expenseId } });
+  }
+
+  // ─── 일별 메모 ──────────────────────────────────────────
+
+  async getNotes(tenantId: string, siteId: string, year: number, month: number) {
+    await this.findOne(tenantId, siteId);
+    const start = new Date(year, month - 1, 1);
+    const end   = new Date(year, month, 0);
+    return this.prisma.siteDayNote.findMany({
+      where: { site_id: siteId, tenant_id: tenantId, note_date: { gte: start, lte: end } },
+      orderBy: { note_date: 'asc' },
+    });
+  }
+
+  async upsertNote(tenantId: string, siteId: string, date: string, dto: UpsertNoteDto) {
+    await this.findOne(tenantId, siteId);
+    const noteDate = new Date(date);
+    return this.prisma.siteDayNote.upsert({
+      where: { tenant_id_site_id_note_date: { tenant_id: tenantId, site_id: siteId, note_date: noteDate } },
+      update: { content: dto.content },
+      create: { tenant_id: tenantId, site_id: siteId, note_date: noteDate, content: dto.content },
+    });
+  }
+
+  async deleteNote(tenantId: string, siteId: string, date: string) {
+    const noteDate = new Date(date);
+    const note = await this.prisma.siteDayNote.findFirst({
+      where: { site_id: siteId, tenant_id: tenantId, note_date: noteDate },
+    });
+    if (!note) throw new NotFoundException('메모를 찾을 수 없습니다.');
+    return this.prisma.siteDayNote.delete({ where: { id: note.id } });
   }
 }

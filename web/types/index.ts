@@ -98,7 +98,13 @@ export interface PayrollItem {
   tax_amount: string;
   net_payment: string;
   weight_detail?: Record<string, number>;
-  worker?: { id: string; name: string; trade_type?: string };
+  worker?: { id: string; name: string; trade_type?: string; bank_name?: string; bank_account?: string };
+}
+
+export interface SiteDayNote {
+  id: string;
+  note_date: string;
+  content: string;
 }
 
 

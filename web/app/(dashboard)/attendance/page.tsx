@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { SearchableSelect } from '@/components/SearchableSelect';
+import { downloadCSV } from '@/lib/utils';
 import { useSites } from '@/hooks/useSites';
 import { useWorkers } from '@/hooks/useWorkers';
 import {
@@ -588,6 +589,28 @@ export default function AttendancePage() {
               </div>
             </div>
           </div>
+
+          {records.length > 0 && (
+            <div className="flex justify-end mb-3">
+              <button
+                onClick={() =>
+                  downloadCSV(
+                    `출근기록_${viewDate}.csv`,
+                    ['날짜', '작업자', '현장', '가중치'],
+                    records.map((r) => [
+                      r.work_date.slice(0, 10),
+                      r.worker?.name || '',
+                      r.site?.name || '',
+                      r.weight,
+                    ]),
+                  )
+                }
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+              >
+                CSV 내보내기
+              </button>
+            </div>
+          )}
 
           <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
             {records.length === 0 ? (

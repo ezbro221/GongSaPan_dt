@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards,
+  Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards,
 } from '@nestjs/common';
 import { SitesService } from './sites.service';
 import { CreateSiteDto } from './dto/create-site.dto';
@@ -7,6 +7,7 @@ import { UpdateSiteDto } from './dto/update-site.dto';
 import { AssignWorkerDto } from './dto/assign-worker.dto';
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
+import { UpsertNoteDto } from './dto/upsert-note.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser, type JwtPayload } from '../../common/decorators/current-user.decorator';
 
@@ -103,5 +104,36 @@ export class SitesController {
     @Param('expenseId') expenseId: string,
   ) {
     return this.sitesService.deleteExpense(user.tenant_id, id, expenseId);
+  }
+
+  // ─── 일별 메모 ──────────────────────────────────────────
+
+  @Get(':id/notes')
+  getNotes(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Query('year') year: string,
+    @Query('month') month: string,
+  ) {
+    return this.sitesService.getNotes(user.tenant_id, id, Number(year), Number(month));
+  }
+
+  @Put(':id/notes/:date')
+  upsertNote(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Param('date') date: string,
+    @Body() dto: UpsertNoteDto,
+  ) {
+    return this.sitesService.upsertNote(user.tenant_id, id, date, dto);
+  }
+
+  @Delete(':id/notes/:date')
+  deleteNote(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+    @Param('date') date: string,
+  ) {
+    return this.sitesService.deleteNote(user.tenant_id, id, date);
   }
 }

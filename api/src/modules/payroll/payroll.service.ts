@@ -64,7 +64,7 @@ export class PayrollService {
       include: {
         payroll_items: {
           include: {
-            worker: { select: { id: true, name: true, trade_type: true } },
+            worker: { select: { id: true, name: true, trade_type: true, bank_name: true, bank_account: true } },
           },
           orderBy: { worker: { name: 'asc' } },
         },

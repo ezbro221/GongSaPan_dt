@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { formatNumber } from '@/lib/utils';
+import { formatNumber, downloadCSV } from '@/lib/utils';
 import { usePayrollDetail, type PayrollPreviewItem, type PayrollItem } from '@/hooks/usePayroll';
 import ConfirmModal from '@/components/ConfirmModal';
 
@@ -155,17 +155,41 @@ export default function PayrollDetailPage() {
             </div>
           </div>
           <div className="flex gap-2">
-            {/* 명세서 인쇄 — CALCULATED/CONFIRMED 상태에서만 */}
+            {/* 명세서 인쇄 + CSV 내보내기 — CALCULATED/CONFIRMED 상태에서만 */}
             {(period.status === 'CALCULATED' || period.status === 'CONFIRMED') && period.payroll_items.length > 0 && (
-              <Link
-                href={`/payroll/${id}/print`}
-                className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-lg hover:bg-gray-200 flex items-center gap-1.5"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                </svg>
-                명세서 인쇄
-              </Link>
+              <>
+                <button
+                  onClick={() =>
+                    downloadCSV(
+                      `급여내역_${period.period_start.slice(0, 10)}_${period.period_end.slice(0, 10)}.csv`,
+                      ['작업자', '지급기간', '총공수', '일급', '총지급액', '공제', '실지급액', '은행', '계좌번호'],
+                      period.payroll_items.map((item) => [
+                        item.worker.name,
+                        `${period.period_start.slice(0, 10)} ~ ${period.period_end.slice(0, 10)}`,
+                        Number(item.weight_sum).toFixed(2),
+                        Number(item.daily_wage),
+                        Number(item.supply_amount),
+                        Number(item.tax_amount),
+                        Number(item.net_payment),
+                        item.worker.bank_name || '',
+                        item.worker.bank_account || '',
+                      ]),
+                    )
+                  }
+                  className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-lg hover:bg-gray-200 flex items-center gap-1.5"
+                >
+                  CSV 내보내기
+                </button>
+                <Link
+                  href={`/payroll/${id}/print`}
+                  className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-lg hover:bg-gray-200 flex items-center gap-1.5"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  명세서 인쇄
+                </Link>
+              </>
             )}
             {/* DRAFT: 계산 실행 */}
             {period.status === 'DRAFT' && (

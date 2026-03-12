@@ -14,7 +14,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import type { Site, Worker, SiteExpense, CostSummary } from '@/types';
+import type { Site, Worker, SiteExpense, CostSummary, SiteDayNote } from '@/types';
 
 // ─── 타입 ────────────────────────────────────────────────
 export type SiteFormState = {
@@ -152,4 +152,27 @@ export function useSiteCost(siteId: string) {
   });
 
   return { costSummary, costLoading, expenses, createExpense, updateExpense, deleteExpense };
+}
+
+// ─── useSiteNotes ─────────────────────────────────────────
+export function useSiteNotes(siteId: string, year: number, month: number) {
+  const qc = useQueryClient();
+
+  const { data: notes = [], isLoading } = useQuery<SiteDayNote[]>({
+    queryKey: ['site-notes', siteId, year, month],
+    queryFn: () => api.get(`/sites/${siteId}/notes`, { params: { year, month } }).then((r) => r.data),
+  });
+
+  const upsertNote = useMutation({
+    mutationFn: ({ date, content }: { date: string; content: string }) =>
+      api.put(`/sites/${siteId}/notes/${date}`, { content }).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['site-notes', siteId] }),
+  });
+
+  const deleteNote = useMutation({
+    mutationFn: (date: string) => api.delete(`/sites/${siteId}/notes/${date}`).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['site-notes', siteId] }),
+  });
+
+  return { notes, isLoading, upsertNote, deleteNote };
 }

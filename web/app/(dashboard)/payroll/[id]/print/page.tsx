@@ -12,13 +12,33 @@ export default function PayrollPrintPage() {
   const { period, isLoading } = usePayrollDetail(id);
   const { user } = useAuth();
 
-  const [selectedWorkerId, setSelectedWorkerId] = useState<string>('all');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [initialized, setInitialized] = useState(false);
 
   if (isLoading) return <div className="p-6 text-gray-500 text-sm">로딩 중...</div>;
   if (!period) return <div className="p-6 text-gray-500 text-sm">급여 기간을 찾을 수 없습니다.</div>;
 
   const items: PayrollItem[] = period.payroll_items;
-  const printItems = selectedWorkerId === 'all' ? items : items.filter((i) => i.worker_id === selectedWorkerId);
+
+  // 최초 로드 시 전체 선택
+  if (!initialized && items.length > 0) {
+    setSelectedIds(new Set(items.map((i) => i.worker_id)));
+    setInitialized(true);
+  }
+
+  const printItems = items.filter((i) => selectedIds.has(i.worker_id));
+
+  const toggleWorker = (workerId: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(workerId)) next.delete(workerId);
+      else next.add(workerId);
+      return next;
+    });
+  };
+
+  const selectAll = () => setSelectedIds(new Set(items.map((i) => i.worker_id)));
+  const deselectAll = () => setSelectedIds(new Set());
 
   const periodLabel = `${period.period_start.slice(0, 10)} ~ ${period.period_end.slice(0, 10)}`;
   const companyName = user?.tenant?.name ?? '회사명';
@@ -26,33 +46,50 @@ export default function PayrollPrintPage() {
   return (
     <>
       {/* 인쇄 제어 바 — 화면에서만 보임 */}
-      <div className="print:hidden bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
-        <div className="flex items-center gap-3">
-          <Link href={`/payroll/${id}`} className="text-sm text-gray-500 hover:text-gray-700">
-            ← 급여 상세로
-          </Link>
-          <span className="text-gray-300">|</span>
-          <span className="text-sm text-gray-700 font-medium">급여 명세서 인쇄</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <select
-            value={selectedWorkerId}
-            onChange={(e) => setSelectedWorkerId(e.target.value)}
-            className="text-sm border border-gray-300 rounded-lg px-3 py-1.5"
-          >
-            <option value="all">전체 작업자 ({items.length}명)</option>
-            {items.map((item) => (
-              <option key={item.worker_id} value={item.worker_id}>
-                {item.worker.name}{item.worker.trade_type ? ` (${item.worker.trade_type})` : ''}
-              </option>
-            ))}
-          </select>
+      <div className="print:hidden bg-white border-b border-gray-200 px-6 py-3 sticky top-0 z-10">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <Link href={`/payroll/${id}`} className="text-sm text-gray-500 hover:text-gray-700">
+              ← 급여 상세로
+            </Link>
+            <span className="text-gray-300">|</span>
+            <span className="text-sm text-gray-700 font-medium">급여 명세서 인쇄</span>
+          </div>
           <button
             onClick={() => window.print()}
-            className="bg-blue-600 text-white text-sm px-4 py-1.5 rounded-lg hover:bg-blue-700"
+            disabled={printItems.length === 0}
+            className="bg-blue-600 text-white text-sm px-4 py-1.5 rounded-lg hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            인쇄 / PDF 저장
+            {printItems.length > 0 ? `${printItems.length}명 인쇄 / PDF 저장` : '작업자를 선택하세요'}
           </button>
+        </div>
+
+        {/* 작업자 체크박스 목록 */}
+        <div className="flex items-center gap-4 flex-wrap">
+          <div className="flex gap-2">
+            <button onClick={selectAll} className="text-xs text-blue-600 hover:underline">전체 선택</button>
+            <span className="text-gray-300">|</span>
+            <button onClick={deselectAll} className="text-xs text-gray-500 hover:underline">전체 해제</button>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {items.map((item) => (
+              <label
+                key={item.worker_id}
+                className="flex items-center gap-1.5 cursor-pointer select-none text-sm"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedIds.has(item.worker_id)}
+                  onChange={() => toggleWorker(item.worker_id)}
+                  className="w-4 h-4 accent-blue-600"
+                />
+                <span className={selectedIds.has(item.worker_id) ? 'text-gray-800 font-medium' : 'text-gray-400'}>
+                  {item.worker.name}
+                  {item.worker.trade_type ? ` (${item.worker.trade_type})` : ''}
+                </span>
+              </label>
+            ))}
+          </div>
         </div>
       </div>
 
