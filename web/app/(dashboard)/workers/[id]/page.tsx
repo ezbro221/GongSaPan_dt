@@ -182,7 +182,7 @@ export default function WorkerDetailPage() {
             <h2 className="font-semibold text-gray-800">출근 기록</h2>
             {attendance.length > 0 && (
               <p className="text-xs text-gray-500 mt-0.5">
-                {attendance.length}건 / 가중치 합계 <strong>{totalWeight.toFixed(2)}</strong>
+                {attendance.length}건 / 공수 합계 <strong>{totalWeight.toFixed(2)}</strong>
               </p>
             )}
           </div>
@@ -212,7 +212,7 @@ export default function WorkerDetailPage() {
                 <th className="text-left px-4 py-2.5 font-semibold text-gray-700">날짜</th>
                 <th className="text-left px-4 py-2.5 font-semibold text-gray-700">현장</th>
                 <th className="text-center px-4 py-2.5 font-semibold text-gray-700">출근코드</th>
-                <th className="text-center px-4 py-2.5 font-semibold text-gray-700">가중치</th>
+                <th className="text-center px-4 py-2.5 font-semibold text-gray-700">공수</th>
                 <th className="text-left px-4 py-2.5 font-semibold text-gray-700">비고</th>
                 <th className="px-4 py-2.5"></th>
               </tr>

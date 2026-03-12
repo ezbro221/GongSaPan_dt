@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { SearchableSelect } from '@/components/SearchableSelect';
-import { downloadCSV } from '@/lib/utils';
+import { downloadAttendanceXLSX } from '@/lib/xlsx-export';
 import { useSites } from '@/hooks/useSites';
 import { useWorkers } from '@/hooks/useWorkers';
 import {
@@ -593,24 +593,20 @@ export default function AttendancePage() {
           {records.length > 0 && (
             <div className="flex justify-end mb-3">
               <button
-                onClick={() => {
-                  const totalWeight = records.reduce((sum, r) => sum + Number(r.weight), 0);
-                  downloadCSV(
-                    `출근기록_${viewDate}.csv`,
-                    ['날짜', '작업자', '직종', '현장', '출근코드', '가중치(일)'],
-                    [
-                      ...records.map((r) => [
-                        r.work_date.slice(0, 10),
-                        r.worker?.name || '',
-                        r.worker?.trade_type || '',
-                        r.site?.name || '',
-                        r.attendance_code,
-                        Number(r.weight).toFixed(2),
-                      ]),
-                      ['', '', '', '', '합계', totalWeight.toFixed(2)],
-                    ],
-                  );
-                }}
+                onClick={() =>
+                  downloadAttendanceXLSX(
+                    `출근기록_${viewDate}.xlsx`,
+                    viewDate,
+                    records.map((r) => ({
+                      date: r.work_date.slice(0, 10),
+                      worker: r.worker?.name || '',
+                      trade_type: r.worker?.trade_type || '',
+                      site: r.site?.name || '',
+                      code: r.attendance_code,
+                      weight: Number(r.weight),
+                    })),
+                  )
+                }
                 className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
               >
                 CSV 내보내기
@@ -629,7 +625,7 @@ export default function AttendancePage() {
                     <th className="text-left px-4 py-3 font-semibold text-gray-800">작업자</th>
                     <th className="text-left px-4 py-3 font-semibold text-gray-800">현장</th>
                     <th className="text-left px-4 py-3 font-semibold text-gray-800">코드</th>
-                    <th className="text-right px-4 py-3 font-semibold text-gray-800">가중치</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-800">공수</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
@@ -664,7 +660,7 @@ export default function AttendancePage() {
                   <tr>
                     <th className="text-left px-4 py-2 font-semibold text-gray-800">코드</th>
                     <th className="text-left px-4 py-2 font-semibold text-gray-800">라벨</th>
-                    <th className="text-right px-4 py-2 font-semibold text-gray-800">가중치</th>
+                    <th className="text-right px-4 py-2 font-semibold text-gray-800">공수</th>
                     <th className="px-4 py-2"></th>
                   </tr>
                 </thead>
@@ -705,7 +701,7 @@ export default function AttendancePage() {
                 <input required value={codeForm.label} onChange={(e) => setCodeForm({ ...codeForm, label: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="일반출근, 오전출근 등" />
               </div>
               <div>
-                <label className="block text-xs text-gray-700 mb-1">가중치</label>
+                <label className="block text-xs text-gray-700 mb-1">공수</label>
                 <input required type="number" step="0.1" min="0" value={codeForm.weight} onChange={(e) => setCodeForm({ ...codeForm, weight: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="1.0, 0.5 등" />
               </div>
               <button type="submit" disabled={createCode.isPending} className="w-full py-2 text-white text-sm rounded-lg font-bold disabled:opacity-50" style={{ backgroundColor: '#E8621A' }}>

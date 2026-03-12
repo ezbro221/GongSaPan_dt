@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { formatNumber, downloadCSV } from '@/lib/utils';
+import { formatNumber } from '@/lib/utils';
+import { downloadPayrollXLSX } from '@/lib/xlsx-export';
 import { usePayrollDetail, type PayrollPreviewItem, type PayrollItem } from '@/hooks/usePayroll';
 import ConfirmModal from '@/components/ConfirmModal';
 
@@ -160,37 +161,22 @@ export default function PayrollDetailPage() {
               <>
                 <button
                   onClick={() => {
-                    const fmt = (n: number) => n.toLocaleString('ko-KR');
-                    const items = period.payroll_items;
                     const periodLabel = `${period.period_start.slice(0, 10)} ~ ${period.period_end.slice(0, 10)}`;
-                    const totals = items.reduce(
-                      (acc, i) => ({
-                        weight: acc.weight + Number(i.weight_sum),
-                        supply: acc.supply + Number(i.supply_amount),
-                        tax: acc.tax + Number(i.tax_amount),
-                        net: acc.net + Number(i.net_payment),
-                      }),
-                      { weight: 0, supply: 0, tax: 0, net: 0 },
-                    );
-                    downloadCSV(
-                      `급여내역_${period.period_start.slice(0, 10)}_${period.period_end.slice(0, 10)}.csv`,
-                      ['작업자', '직종', '지급기간', '총공수(일)', '일급(원)', '총지급액(원)', '공제(원)', '실지급액(원)', '은행', '계좌번호'],
-                      [
-                        ...items.map((item) => [
-                          item.worker.name,
-                          item.worker.trade_type || '',
-                          periodLabel,
-                          Number(item.weight_sum).toFixed(2),
-                          fmt(Number(item.daily_wage)),
-                          fmt(Number(item.supply_amount)),
-                          fmt(Number(item.tax_amount)),
-                          fmt(Number(item.net_payment)),
-                          item.worker.bank_name || '',
-                          item.worker.bank_account || '',
-                        ]),
-                        ['', '', '', '', '', '', '', '', '', ''],
-                        ['합계', '', `${items.length}명`, totals.weight.toFixed(2), '', fmt(totals.supply), fmt(totals.tax), fmt(totals.net), '', ''],
-                      ],
+                    downloadPayrollXLSX(
+                      `급여내역_${period.period_start.slice(0, 10)}_${period.period_end.slice(0, 10)}.xlsx`,
+                      periodLabel,
+                      period.payroll_items.map((item) => ({
+                        name:           item.worker.name,
+                        trade_type:     item.worker.trade_type || '',
+                        period:         periodLabel,
+                        weight_sum:     Number(item.weight_sum),
+                        daily_wage:     Number(item.daily_wage),
+                        supply_amount:  Number(item.supply_amount),
+                        tax_amount:     Number(item.tax_amount),
+                        net_payment:    Number(item.net_payment),
+                        bank_name:      item.worker.bank_name || '',
+                        bank_account:   item.worker.bank_account || '',
+                      })),
                     );
                   }}
                   className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-lg hover:bg-gray-200 flex items-center gap-1.5"
@@ -278,9 +264,9 @@ export default function PayrollDetailPage() {
 
         {/* 일당 계산 규칙 안내 */}
         <div className="mb-4 p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-700 leading-relaxed">
-          <strong>일당 계산 방식:</strong> 하루에 여러 현장에 출근한 경우 가중치가 가장 높은 출근 기록 1개만 반영됩니다.
+          <strong>일당 계산 방식:</strong> 하루에 여러 현장에 출근한 경우 공수가 가장 높은 출근 기록 1개만 반영됩니다.
           해당 기록의 현장에 현장별 일당 설정이 있으면 우선 적용되고, 없으면 작업자 기본 일당이 사용됩니다.
-          공급가 = Σ(일별 가중치 × 일별 적용 일당)
+          공급가 = Σ(일별 공수 × 일별 적용 일당)
         </div>
 
         {/* 요약 카드 */}
@@ -317,7 +303,7 @@ export default function PayrollDetailPage() {
                 <tr>
                   <th className="text-left px-4 py-3 font-semibold text-gray-800">이름</th>
                   <th className="text-left px-4 py-3 font-semibold text-gray-800">직종</th>
-                  <th className="text-right px-4 py-3 font-semibold text-gray-800">가중치합</th>
+                  <th className="text-right px-4 py-3 font-semibold text-gray-800">공수합</th>
                   <th className="text-right px-4 py-3 font-semibold text-gray-800">일당</th>
                   <th className="text-right px-4 py-3 font-semibold text-gray-800">공급가</th>
                   <th className="text-right px-4 py-3 font-semibold text-gray-800">세금(3.3%)</th>

@@ -146,7 +146,7 @@ export default function PayrollPrintPage() {
                       <td className="py-2.5 text-gray-700">
                         공급가
                         <span className="text-xs text-gray-400 ml-2">
-                          (가중치합 {Number(item.weight_sum).toFixed(2)} × 일당 {formatNumber(Number(item.daily_wage))}원)
+                          (공수합 {Number(item.weight_sum).toFixed(2)} × 일당 {formatNumber(Number(item.daily_wage))}원)
                         </span>
                       </td>
                       <td className="py-2.5 text-right">{formatNumber(Number(item.supply_amount))}원</td>
