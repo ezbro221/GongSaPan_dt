@@ -93,7 +93,7 @@ export interface PayrollItemDayDetail {
   weight: number;
   site_id: string;
   wage: number;
-  wage_source: 'override' | 'default';
+  wage_source: 'site_override' | 'worker_default';
 }
 
 export interface PayrollItem {

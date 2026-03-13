@@ -155,7 +155,7 @@ export default function SiteDetailPage() {
       <div className="mb-1">
         <Link href="/sites" className="text-sm text-gray-500 hover:text-gray-700">← 현장 목록</Link>
       </div>
-      <div className="flex items-start justify-between mb-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
         <div>
           <h1 className="text-xl font-bold text-gray-900">{site.name}</h1>
           {site.address && <p className="text-sm text-gray-500 mt-0.5">{site.address}</p>}
@@ -177,12 +177,12 @@ export default function SiteDetailPage() {
       </div>
 
       {/* 탭 */}
-      <div className="flex gap-1 border-b border-gray-200 mb-6">
+      <div className="flex gap-1 border-b border-gray-200 mb-6 overflow-x-auto">
         {(['workers', 'materials', 'cost', 'calendar'] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px ${
+            className={`px-3 py-2 text-sm font-medium transition-colors border-b-2 -mb-px whitespace-nowrap ${
               tab === t ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -205,7 +205,7 @@ export default function SiteDetailPage() {
           </div>
           {showAssign && (
             <div className="bg-gray-50 rounded-xl p-4 mb-4">
-              <div className="flex gap-3 items-end">
+              <div className="flex flex-wrap gap-3 items-end">
                 <div className="flex-1">
                   <label className="block text-xs font-medium text-gray-700 mb-1">작업자</label>
                   <SearchableSelect
@@ -235,11 +235,11 @@ export default function SiteDetailPage() {
               </div>
             </div>
           )}
-          <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+          <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto">
             {assignedWorkers.length === 0 ? (
               <div className="py-8 text-center text-sm text-gray-500">배정된 작업자가 없습니다.</div>
             ) : (
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[480px]">
                 <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
                     <th className="text-left px-4 py-3 font-semibold text-gray-800">이름</th>
@@ -273,11 +273,11 @@ export default function SiteDetailPage() {
       {/* ─── 자재비 탭 ─── */}
       {tab === 'materials' && (
         <div>
-          <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+          <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto">
             {materials.length === 0 ? (
               <div className="py-8 text-center text-sm text-gray-500">자재비 기록이 없습니다.</div>
             ) : (
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[500px]">
                 <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
                     <th className="text-left px-4 py-3 font-semibold text-gray-800">날짜</th>
@@ -381,7 +381,7 @@ export default function SiteDetailPage() {
             </div>
             {showExpenseForm && (
               <div className="bg-gray-50 rounded-xl p-4 mb-4">
-                <form onSubmit={handleExpenseSubmit} className="grid grid-cols-2 gap-3">
+                <form onSubmit={handleExpenseSubmit} className="space-y-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">항목명 *</label>
                     <input required value={expenseForm.label} onChange={(e) => setExpenseForm({ ...expenseForm, label: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="장비 임차비, 안전 관리비 등" />
@@ -390,15 +390,17 @@ export default function SiteDetailPage() {
                     <label className="block text-xs font-medium text-gray-700 mb-1">금액 *</label>
                     <input required type="number" value={expenseForm.amount} onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="500000" />
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">날짜 *</label>
-                    <input required type="date" value={expenseForm.expense_date} onChange={(e) => setExpenseForm({ ...expenseForm, expense_date: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">날짜 *</label>
+                      <input required type="date" value={expenseForm.expense_date} onChange={(e) => setExpenseForm({ ...expenseForm, expense_date: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">메모</label>
+                      <input value={expenseForm.note} onChange={(e) => setExpenseForm({ ...expenseForm, note: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="선택 입력" />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">메모</label>
-                    <input value={expenseForm.note} onChange={(e) => setExpenseForm({ ...expenseForm, note: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="선택 입력" />
-                  </div>
-                  <div className="col-span-2 flex gap-2 justify-end">
+                  <div className="flex gap-2 justify-end">
                     <button type="button" onClick={closeExpenseForm} className="px-3 py-1.5 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">취소</button>
                     <button type="submit" disabled={createExpense.isPending || updateExpense.isPending} className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
                       {(createExpense.isPending || updateExpense.isPending) ? '저장 중...' : (editingExpense ? '수정 저장' : '저장')}
@@ -407,11 +409,11 @@ export default function SiteDetailPage() {
                 </form>
               </div>
             )}
-            <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+            <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto">
               {expenses.length === 0 ? (
                 <div className="py-8 text-center text-sm text-gray-500">등록된 기타비용이 없습니다.</div>
               ) : (
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[480px]">
                   <thead className="bg-gray-50 border-b border-gray-100">
                     <tr>
                       <th className="text-left px-4 py-3 font-semibold text-gray-800">날짜</th>

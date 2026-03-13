@@ -59,6 +59,8 @@ export function useAttendanceCodes() {
 
 // ─── useAttendanceRecords ────────────────────────────────
 export function useAttendanceRecords(siteId: string, date: string, enabled: boolean) {
+  const qc = useQueryClient();
+
   const { data: records = [] } = useQuery<AttendanceRecord[]>({
     queryKey: ['attendance-records', siteId, date],
     queryFn: () =>
@@ -68,7 +70,12 @@ export function useAttendanceRecords(siteId: string, date: string, enabled: bool
     enabled,
   });
 
-  return { records };
+  const remove = useMutation({
+    mutationFn: (id: string) => api.delete(`/attendance/${id}`).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['attendance-records'] }),
+  });
+
+  return { records, remove };
 }
 
 // ─── useBulkAttendance ───────────────────────────────────

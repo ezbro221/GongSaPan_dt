@@ -157,7 +157,7 @@ export class MaterialsService {
       where: { id: materialId, tenant_id: tenantId },
     });
     if (!entry) throw new NotFoundException('자재비 기록을 찾을 수 없습니다.');
-    return this.prisma.materialEntry.delete({ where: { id: materialId } });
+    return this.prisma.materialEntry.deleteMany({ where: { id: materialId, tenant_id: tenantId } });
   }
 
   // 현장별 자재비 합계

@@ -150,7 +150,7 @@ export default function PayrollDetailPage() {
               )}
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 justify-end">
             {/* 명세서 인쇄 + CSV 내보내기 — CALCULATED/CONFIRMED 상태에서만 */}
             {(period.status === 'CALCULATED' || period.status === 'CONFIRMED') && period.payroll_items.length > 0 && (
               <>
@@ -266,7 +266,7 @@ export default function PayrollDetailPage() {
 
         {/* 요약 카드 */}
         {summary.worker_count > 0 && (
-          <div className="grid grid-cols-4 gap-4 mb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
             {[
               { label: '대상 작업자',     value: summary.worker_count,                       unit: '명'  },
               { label: '공급가합계',       value: formatNumber(Number(summary.total_supply)), unit: '원'  },
@@ -292,17 +292,17 @@ export default function PayrollDetailPage() {
 
         {/* 상세 테이블 */}
         {displayItems.length > 0 && (
-          <div className="bg-white rounded-xl border border-gray-100 overflow-hidden mb-6">
-            <table className="w-full text-sm">
+          <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto mb-6">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-gray-50 border-b border-gray-100">
                 <tr>
-                  <th className="text-left px-4 py-3 font-semibold text-gray-800">이름</th>
-                  <th className="text-left px-4 py-3 font-semibold text-gray-800">직종</th>
-                  <th className="text-right px-4 py-3 font-semibold text-gray-800">공수합</th>
-                  <th className="text-right px-4 py-3 font-semibold text-gray-800">일당</th>
-                  <th className="text-right px-4 py-3 font-semibold text-gray-800">공급가</th>
-                  <th className="text-right px-4 py-3 font-semibold text-gray-800">세금(3.3%)</th>
-                  <th className="text-right px-4 py-3 font-semibold text-gray-800">실지급</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">이름</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">직종</th>
+                  <th className="text-right px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">공수합</th>
+                  <th className="text-right px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">일당</th>
+                  <th className="text-right px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">공급가</th>
+                  <th className="text-right px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">세금(3.3%)</th>
+                  <th className="text-right px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">실지급</th>
                   {period.status === 'CALCULATED' && <th className="px-4 py-3"></th>}
                 </tr>
               </thead>
@@ -319,8 +319,8 @@ export default function PayrollDetailPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-700">{item.trade_type || '-'}</td>
-                    <td className="px-4 py-3 text-right">{Number(item.weight_sum).toFixed(2)}</td>
+                    <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{item.trade_type || '-'}</td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">{Number(item.weight_sum).toFixed(2)}</td>
                     <td className="px-4 py-3 text-right text-gray-700">
                       {editingItemId === item.id ? (
                         <div className="flex items-center justify-end gap-1">
@@ -360,9 +360,9 @@ export default function PayrollDetailPage() {
                         formatNumber(Number(item.daily_wage)) + '원'
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right">{formatNumber(Number(item.supply_amount))}원</td>
-                    <td className="px-4 py-3 text-right text-red-500">{formatNumber(Number(item.tax_amount))}원</td>
-                    <td className="px-4 py-3 text-right font-bold text-blue-600">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">{formatNumber(Number(item.supply_amount))}원</td>
+                    <td className="px-4 py-3 text-right text-red-500 whitespace-nowrap">{formatNumber(Number(item.tax_amount))}원</td>
+                    <td className="px-4 py-3 text-right font-bold text-blue-600 whitespace-nowrap">
                       {formatNumber(Number(item.net_payment))}원
                     </td>
                     {period.status === 'CALCULATED' && (

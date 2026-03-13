@@ -335,9 +335,9 @@ export class PayrollService {
     });
     if (!period) throw new NotFoundException('급여 기간을 찾을 수 없습니다.');
     // confirmation_logs → payroll_items → payroll_period 순으로 삭제 (FK 제약 해소)
-    await this.prisma.payrollConfirmationLog.deleteMany({ where: { payroll_period_id: periodId } });
-    await this.prisma.payrollItem.deleteMany({ where: { payroll_period_id: periodId } });
-    return this.prisma.payrollPeriod.delete({ where: { id: periodId } });
+    await this.prisma.payrollConfirmationLog.deleteMany({ where: { payroll_period_id: periodId, tenant_id: tenantId } });
+    await this.prisma.payrollItem.deleteMany({ where: { payroll_period_id: periodId, tenant_id: tenantId } });
+    return this.prisma.payrollPeriod.deleteMany({ where: { id: periodId, tenant_id: tenantId } });
   }
 
   // ============================================================

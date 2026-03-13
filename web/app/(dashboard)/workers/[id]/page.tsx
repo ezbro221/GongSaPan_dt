@@ -86,7 +86,7 @@ export default function WorkerDetailPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         {/* 기본 정보 */}
         <div className="bg-white rounded-xl border border-gray-100 p-5">
           <h2 className="font-semibold text-gray-800 mb-4">기본 정보</h2>
@@ -130,42 +130,44 @@ export default function WorkerDetailPage() {
         </div>
 
         {/* 투입 현장 */}
-        <div className="bg-white rounded-xl border border-gray-100 p-5">
+        <div className="md:col-span-2 bg-white rounded-xl border border-gray-100 p-5">
           <h2 className="font-semibold text-gray-800 mb-4">투입 현장</h2>
           {worker.site_workers.length === 0 && worker.attendance_sites.length === 0 ? (
             <p className="text-sm text-gray-500">투입된 현장이 없습니다.</p>
           ) : (
-            <ul className="space-y-2 text-sm">
-              {worker.site_workers.map(({ id: swId, site, daily_wage_override }) => (
-                <li key={swId} className="flex items-center justify-between py-1.5 border-b border-gray-50 last:border-0">
-                  <div className="flex items-center gap-2">
-                    <Link href={`/sites/${site.id}`} className="font-medium text-blue-600 hover:underline">
-                      {site.name}
-                    </Link>
-                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${SITE_STATUS_COLOR[site.status]}`}>
-                      {SITE_STATUS_LABEL[site.status]}
+            <div className="overflow-x-auto">
+              <ul className="space-y-2 text-sm min-w-[380px]">
+                {worker.site_workers.map(({ id: swId, site, daily_wage_override }) => (
+                  <li key={swId} className="flex items-center justify-between py-1.5 border-b border-gray-50 last:border-0">
+                    <div className="flex items-center gap-2">
+                      <Link href={`/sites/${site.id}`} className="font-medium text-blue-600 hover:underline whitespace-nowrap">
+                        {site.name}
+                      </Link>
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full whitespace-nowrap ${SITE_STATUS_COLOR[site.status]}`}>
+                        {SITE_STATUS_LABEL[site.status]}
+                      </span>
+                    </div>
+                    <span className="text-gray-500 text-xs whitespace-nowrap ml-4">
+                      {daily_wage_override ? formatNumber(Number(daily_wage_override)) + '원 (현장)' : '기본 일당'}
                     </span>
-                  </div>
-                  <span className="text-gray-500 text-xs">
-                    {daily_wage_override ? formatNumber(Number(daily_wage_override)) + '원 (현장)' : '기본 일당'}
-                  </span>
-                </li>
-              ))}
-              {worker.attendance_sites.map((site) => (
-                <li key={site.id} className="flex items-center justify-between py-1.5 border-b border-gray-50 last:border-0">
-                  <div className="flex items-center gap-2">
-                    <Link href={`/sites/${site.id}`} className="font-medium text-blue-600 hover:underline">
-                      {site.name}
-                    </Link>
-                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${SITE_STATUS_COLOR[site.status]}`}>
-                      {SITE_STATUS_LABEL[site.status]}
-                    </span>
-                    <span className="text-xs text-gray-400">출근 기록</span>
-                  </div>
-                  <span className="text-gray-400 text-xs">기본 일당</span>
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+                {worker.attendance_sites.map((site) => (
+                  <li key={site.id} className="flex items-center justify-between py-1.5 border-b border-gray-50 last:border-0">
+                    <div className="flex items-center gap-2">
+                      <Link href={`/sites/${site.id}`} className="font-medium text-blue-600 hover:underline whitespace-nowrap">
+                        {site.name}
+                      </Link>
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full whitespace-nowrap ${SITE_STATUS_COLOR[site.status]}`}>
+                        {SITE_STATUS_LABEL[site.status]}
+                      </span>
+                      <span className="text-xs text-gray-400 whitespace-nowrap">출근 기록</span>
+                    </div>
+                    <span className="text-gray-400 text-xs whitespace-nowrap ml-4">기본 일당</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       </div>
@@ -181,20 +183,22 @@ export default function WorkerDetailPage() {
               </p>
             )}
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <input
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
-            />
-            <span className="text-gray-400">~</span>
-            <input
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
-            />
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <div className="flex items-center gap-2">
+              <input
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+                className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+              />
+              <span className="text-gray-400">~</span>
+              <input
+                type="date"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+                className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+              />
+            </div>
             {attendance.length > 0 && (
               <button
                 onClick={() =>
@@ -222,27 +226,28 @@ export default function WorkerDetailPage() {
         {attendance.length === 0 ? (
           <div className="py-8 text-center text-sm text-gray-400">해당 기간에 출근 기록이 없습니다.</div>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th className="text-left px-4 py-2.5 font-semibold text-gray-700">날짜</th>
                 <th className="text-left px-4 py-2.5 font-semibold text-gray-700">현장</th>
-                <th className="text-center px-4 py-2.5 font-semibold text-gray-700">출근코드</th>
+                <th className="text-center px-4 py-2.5 font-semibold text-gray-700 hidden sm:table-cell">출근코드</th>
                 <th className="text-center px-4 py-2.5 font-semibold text-gray-700">공수</th>
-                <th className="text-left px-4 py-2.5 font-semibold text-gray-700">비고</th>
+                <th className="text-left px-4 py-2.5 font-semibold text-gray-700 hidden sm:table-cell">비고</th>
                 <th className="px-4 py-2.5"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {attendance.map((rec) => (
                 <tr key={rec.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-2.5 text-gray-700">{rec.work_date.slice(0, 10)}</td>
-                  <td className="px-4 py-2.5">
-                    <Link href={`/sites/${rec.site.id}`} className="text-blue-600 hover:underline">
+                  <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{rec.work_date.slice(0, 10)}</td>
+                  <td className="px-4 py-2.5 max-w-[120px] sm:max-w-none">
+                    <Link href={`/sites/${rec.site.id}`} className="text-blue-600 hover:underline line-clamp-2 sm:line-clamp-none">
                       {rec.site.name}
                     </Link>
                   </td>
-                  <td className="px-4 py-2.5 text-center">
+                  <td className="px-4 py-2.5 text-center hidden sm:table-cell">
                     <span className="px-2 py-0.5 bg-gray-100 rounded text-xs font-mono">{rec.attendance_code}</span>
                   </td>
                   <td className="px-4 py-2.5 text-center">
@@ -274,7 +279,7 @@ export default function WorkerDetailPage() {
                       <span className="font-medium">{Number(rec.weight).toFixed(2)}</span>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-gray-500 text-xs">{rec.note || '-'}</td>
+                  <td className="px-4 py-2.5 text-gray-500 text-xs hidden sm:table-cell">{rec.note || '-'}</td>
                   <td className="px-4 py-2.5 text-right">
                     {editingRecordId !== rec.id && (
                       <button
@@ -292,6 +297,7 @@ export default function WorkerDetailPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

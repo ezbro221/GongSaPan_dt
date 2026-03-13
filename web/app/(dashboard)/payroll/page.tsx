@@ -67,7 +67,7 @@ export default function PayrollPage() {
       {showForm && (
         <div className="bg-white border border-gray-100 rounded-xl p-5 mb-6">
           <h2 className="font-semibold text-gray-800 mb-4">급여 기간 생성</h2>
-          <form onSubmit={handleSubmit} className="flex flex-wrap gap-4 items-end">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">시작일</label>
               <input
@@ -75,7 +75,7 @@ export default function PayrollPage() {
                 required
                 value={form.period_start}
                 onChange={(e) => setForm({ ...form, period_start: e.target.value })}
-                className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -85,23 +85,25 @@ export default function PayrollPage() {
                 required
                 value={form.period_end}
                 onChange={(e) => setForm({ ...form, period_end: e.target.value })}
-                className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
               />
             </div>
-            <button
-              type="submit"
-              disabled={create.isPending}
-              className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
-            >
-              {create.isPending ? '생성 중...' : '생성'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
-            >
-              취소
-            </button>
+            <div className="flex gap-2 justify-end">
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                취소
+              </button>
+              <button
+                type="submit"
+                disabled={create.isPending}
+                className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              >
+                {create.isPending ? '생성 중...' : '생성'}
+              </button>
+            </div>
           </form>
         </div>
       )}
@@ -117,39 +119,39 @@ export default function PayrollPage() {
           <table className="w-full text-sm min-w-[580px]">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
-                <th className="text-left px-4 py-3 font-semibold text-gray-800">기간</th>
-                <th className="text-left px-4 py-3 font-semibold text-gray-800">상태</th>
-                <th className="text-right px-4 py-3 font-semibold text-gray-800">공급가합계</th>
-                <th className="text-right px-4 py-3 font-semibold text-gray-800">세금합계</th>
-                <th className="text-right px-4 py-3 font-semibold text-gray-800">실지급합계</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">기간</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">상태</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">공급가합계</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">세금합계</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">실지급합계</th>
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {periods.map((p) => (
                 <tr key={p.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium">
+                  <td className="px-4 py-3 font-medium whitespace-nowrap">
                     {p.period_start.slice(0, 10)} ~ {p.period_end.slice(0, 10)}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1.5">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLOR[p.status]}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_COLOR[p.status]}`}>
                         {STATUS_LABEL[p.status]}
                       </span>
                       {p.status === 'CALCULATED' && (p.confirmed_count ?? 0) > 0 && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-700">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-700 whitespace-nowrap">
                           재오픈
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right text-gray-700">
+                  <td className="px-4 py-3 text-right text-gray-700 whitespace-nowrap">
                     {p.total_supply ? formatNumber(Number(p.total_supply)) + '원' : '-'}
                   </td>
-                  <td className="px-4 py-3 text-right text-gray-700">
+                  <td className="px-4 py-3 text-right text-gray-700 whitespace-nowrap">
                     {p.total_tax ? formatNumber(Number(p.total_tax)) + '원' : '-'}
                   </td>
-                  <td className="px-4 py-3 text-right font-semibold">
+                  <td className="px-4 py-3 text-right font-semibold whitespace-nowrap">
                     {p.total_net ? formatNumber(Number(p.total_net)) + '원' : '-'}
                   </td>
                   <td className="px-4 py-3 text-right">

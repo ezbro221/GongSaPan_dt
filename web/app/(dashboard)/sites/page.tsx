@@ -189,12 +189,12 @@ export default function SitesPage() {
           <table className="w-full text-sm min-w-[640px]">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
-                <th className="text-left px-4 py-3 font-semibold text-gray-800">현장명</th>
-                <th className="text-left px-4 py-3 font-semibold text-gray-800">주소</th>
-                <th className="text-left px-4 py-3 font-semibold text-gray-800">착공일</th>
-                <th className="text-left px-4 py-3 font-semibold text-gray-800">준공일</th>
-                <th className="text-right px-4 py-3 font-semibold text-gray-800">계약금</th>
-                <th className="text-left px-4 py-3 font-semibold text-gray-800">상태</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">현장명</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">주소</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">착공일</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">준공일</th>
+                <th className="text-right px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">계약금</th>
+                <th className="text-left px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">상태</th>
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
@@ -207,13 +207,13 @@ export default function SitesPage() {
                     </Link>
                   </td>
                   <td className="px-4 py-3 text-gray-700">{site.address || '-'}</td>
-                  <td className="px-4 py-3 text-gray-700">{site.start_date?.slice(0, 10) || '-'}</td>
-                  <td className="px-4 py-3 text-gray-700">{site.end_date?.slice(0, 10) || '-'}</td>
-                  <td className="px-4 py-3 text-right text-gray-700">
+                  <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{site.start_date?.slice(0, 10) || '-'}</td>
+                  <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{site.end_date?.slice(0, 10) || '-'}</td>
+                  <td className="px-4 py-3 text-right text-gray-700 whitespace-nowrap">
                     {site.contract_amount ? `${formatNumber(Number(site.contract_amount))}원` : '-'}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLOR[site.status]}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_COLOR[site.status]}`}>
                       {STATUS_LABEL[site.status] || site.status}
                     </span>
                   </td>

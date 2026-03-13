@@ -189,7 +189,7 @@ export class AttendanceService {
       where: { id: recordId, tenant_id: tenantId },
     });
     if (!record) throw new NotFoundException('출근 기록을 찾을 수 없습니다.');
-    return this.prisma.attendanceRecord.delete({ where: { id: recordId } });
+    return this.prisma.attendanceRecord.deleteMany({ where: { id: recordId, tenant_id: tenantId } });
   }
 
   // 현장 최근 출근 작업자 목록 (드롭다운 제안용)

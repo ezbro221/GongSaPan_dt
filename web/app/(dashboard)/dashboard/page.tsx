@@ -106,7 +106,7 @@ export default function DashboardPage() {
       <div className="bg-white rounded-xl border border-gray-100 p-5 mb-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="font-bold text-gray-900">기간별 비용 현황</h2>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             <input
               type="date"
               value={from}
@@ -152,18 +152,20 @@ export default function DashboardPage() {
               </Link>
             </div>
           ) : (
-            <ul className="space-y-2">
+            <div className="overflow-x-auto">
+            <ul className="space-y-2 min-w-[240px]">
               {activeSites.slice(0, 5).map((site) => (
                 <li key={site.id}>
-                  <Link href={`/sites/${site.id}`} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 group">
+                  <Link href={`/sites/${site.id}`} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 group gap-2">
                     <span className="text-sm font-medium text-gray-800 group-hover:text-[#E8621A] transition-colors">{site.name}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${SITE_STATUS_COLOR[site.status]}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${SITE_STATUS_COLOR[site.status]}`}>
                       {SITE_STATUS_LABEL[site.status]}
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
+            </div>
           )}
         </div>
 
@@ -178,14 +180,15 @@ export default function DashboardPage() {
               <p className="text-sm text-gray-500">준공 임박 현장이 없습니다.</p>
             </div>
           ) : (
-            <ul className="space-y-2">
+            <div className="overflow-x-auto">
+            <ul className="space-y-2 min-w-[240px]">
               {upcomingSites.slice(0, 5).map((site) => {
                 const days = daysLeft(site.end_date!);
                 return (
                   <li key={site.id}>
-                    <Link href={`/sites/${site.id}`} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 group">
+                    <Link href={`/sites/${site.id}`} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 group gap-2">
                       <span className="text-sm font-medium text-gray-800 group-hover:text-[#E8621A] transition-colors">{site.name}</span>
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${days <= 7 ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-700'}`}>
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${days <= 7 ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-700'}`}>
                         D-{days}
                       </span>
                     </Link>
@@ -193,6 +196,7 @@ export default function DashboardPage() {
                 );
               })}
             </ul>
+            </div>
           )}
         </div>
       </div>

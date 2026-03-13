@@ -153,14 +153,14 @@ export default function MaterialsPage() {
       {tab === 'materials' && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
               <label className="text-sm text-gray-700 whitespace-nowrap">현장 필터:</label>
               <SearchableSelect
                 options={siteOptions}
                 value={filterSite}
                 onChange={setFilterSite}
                 placeholder="전체"
-                className="w-full sm:w-72"
+                className="flex-1"
               />
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -181,7 +181,7 @@ export default function MaterialsPage() {
           {showForm && (
             <div className="bg-white border border-gray-100 rounded-xl p-5 mb-6">
               <h2 className="font-semibold text-gray-800 mb-4">자재비 등록</h2>
-              <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">현장 *</label>
                   <SearchableSelect
@@ -283,7 +283,7 @@ export default function MaterialsPage() {
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
                   />
                 </div>
-                <div className="col-span-2 flex gap-2 justify-end">
+                <div className="flex gap-2 justify-end">
                   <button
                     type="button"
                     onClick={() => setShowForm(false)}
