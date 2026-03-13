@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsNumberString, MinLength } from 'class-validator';
+import { IsString, IsOptional, IsNumberString, IsIn, MinLength } from 'class-validator';
 
 export class CreateWorkerDto {
   @IsString()
@@ -26,5 +26,6 @@ export class CreateWorkerDto {
 
   @IsOptional()
   @IsString()
+  @IsIn(['REGULAR', 'DAILY'])
   worker_type?: string;
 }

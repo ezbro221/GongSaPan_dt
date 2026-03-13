@@ -74,12 +74,13 @@ export class WorkersService {
     return this.prisma.worker.update({
       where: { id: workerId },
       data: {
-        ...(dto.name         && { name: dto.name }),
-        ...(dto.phone        && { phone: dto.phone }),
-        ...(dto.trade_type   && { trade_type: dto.trade_type }),
-        ...(dto.daily_wage   && { daily_wage: dto.daily_wage }),
-        ...(dto.bank_name    && { bank_name: dto.bank_name }),
-        ...(dto.bank_account && { bank_account: dto.bank_account }),
+        ...(dto.name         !== undefined && { name: dto.name }),
+        ...(dto.phone        !== undefined && { phone: dto.phone }),
+        ...(dto.trade_type   !== undefined && { trade_type: dto.trade_type }),
+        ...(dto.daily_wage   !== undefined && { daily_wage: dto.daily_wage }),
+        ...(dto.bank_name    !== undefined && { bank_name: dto.bank_name }),
+        ...(dto.bank_account !== undefined && { bank_account: dto.bank_account }),
+        ...(dto.worker_type  !== undefined && { worker_type: dto.worker_type }),
       },
     });
   }

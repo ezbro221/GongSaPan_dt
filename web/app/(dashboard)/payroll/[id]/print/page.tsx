@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { formatNumber } from '@/lib/utils';
@@ -15,16 +15,18 @@ export default function PayrollPrintPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [initialized, setInitialized] = useState(false);
 
+  // 최초 로드 시 전체 선택
+  useEffect(() => {
+    if (!initialized && period && period.payroll_items.length > 0) {
+      setSelectedIds(new Set(period.payroll_items.map((i) => i.worker_id)));
+      setInitialized(true);
+    }
+  }, [initialized, period]);
+
   if (isLoading) return <div className="p-6 text-gray-500 text-sm">로딩 중...</div>;
   if (!period) return <div className="p-6 text-gray-500 text-sm">급여 기간을 찾을 수 없습니다.</div>;
 
   const items: PayrollItem[] = period.payroll_items;
-
-  // 최초 로드 시 전체 선택
-  if (!initialized && items.length > 0) {
-    setSelectedIds(new Set(items.map((i) => i.worker_id)));
-    setInitialized(true);
-  }
 
   const printItems = items.filter((i) => selectedIds.has(i.worker_id));
 

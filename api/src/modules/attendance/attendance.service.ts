@@ -19,7 +19,7 @@ export class AttendanceService {
 
   async getRules(tenantId: string) {
     return this.prisma.attendanceCodeRule.findMany({
-      where: { tenant_id: tenantId },
+      where: { tenant_id: tenantId, is_active: true },
       orderBy: { weight: 'asc' },
     });
   }
@@ -50,9 +50,9 @@ export class AttendanceService {
     return this.prisma.attendanceCodeRule.update({
       where: { id: ruleId },
       data: {
-        ...(dto.label       && { label: dto.label }),
-        ...(dto.weight      && { weight: dto.weight }),
-        ...(dto.description && { description: dto.description }),
+        ...(dto.label       !== undefined && { label: dto.label }),
+        ...(dto.weight      !== undefined && { weight: dto.weight }),
+        ...(dto.description !== undefined && { description: dto.description }),
       },
     });
   }

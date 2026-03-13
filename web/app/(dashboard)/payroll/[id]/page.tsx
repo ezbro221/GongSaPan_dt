@@ -4,18 +4,13 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { formatNumber } from '@/lib/utils';
+import { formatNumber, PAYROLL_STATUS_LABEL, PAYROLL_STATUS_COLOR } from '@/lib/utils';
 import { downloadPayrollXLSX } from '@/lib/xlsx-export';
 import { usePayrollDetail, type PayrollPreviewItem, type PayrollItem } from '@/hooks/usePayroll';
 import ConfirmModal from '@/components/ConfirmModal';
 
 // ─── 상수 ────────────────────────────────────────────────
-const STATUS_LABEL: Record<string, string> = { DRAFT: '임시', CALCULATED: '계산완료', CONFIRMED: '확정' };
-const STATUS_COLOR: Record<string, string> = {
-  DRAFT:      'bg-gray-100 text-gray-700',
-  CALCULATED: 'bg-blue-100 text-blue-700',
-  CONFIRMED:  'bg-green-100 text-green-700',
-};
+// STATUS_LABEL / STATUS_COLOR → @/lib/utils에서 import
 
 // ─── 재오픈 모달 ──────────────────────────────────────────
 function ReopenModal({
@@ -147,8 +142,8 @@ export default function PayrollDetailPage() {
               {period.period_start.slice(0, 10)} ~ {period.period_end.slice(0, 10)}
             </h1>
             <div className="flex items-center gap-2 mt-1">
-              <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLOR[period.status]}`}>
-                {STATUS_LABEL[period.status]}
+              <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${PAYROLL_STATUS_COLOR[period.status]}`}>
+                {PAYROLL_STATUS_LABEL[period.status]}
               </span>
               {period.confirmed_count > 0 && (
                 <span className="text-xs text-gray-400">확정 {period.confirmed_count}회</span>

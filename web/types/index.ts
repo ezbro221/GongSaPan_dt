@@ -89,6 +89,13 @@ export interface PayrollPeriod {
   _count?: { payroll_items: number };
 }
 
+export interface PayrollItemDayDetail {
+  weight: number;
+  site_id: string;
+  wage: number;
+  wage_source: 'override' | 'default';
+}
+
 export interface PayrollItem {
   id: string;
   worker_id: string;
@@ -97,8 +104,9 @@ export interface PayrollItem {
   supply_amount: string;
   tax_amount: string;
   net_payment: string;
-  weight_detail?: Record<string, number>;
-  worker?: { id: string; name: string; trade_type?: string; bank_name?: string; bank_account?: string };
+  is_manual_override: boolean;
+  weight_detail?: Record<string, PayrollItemDayDetail>;
+  worker: { id: string; name: string; trade_type?: string | null; bank_name?: string | null; bank_account?: string | null };
 }
 
 export interface SiteDayNote {

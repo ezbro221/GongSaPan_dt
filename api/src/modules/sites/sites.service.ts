@@ -70,12 +70,12 @@ export class SitesService {
     return this.prisma.site.update({
       where: { id: siteId },
       data: {
-        ...(dto.name             && { name: dto.name }),
-        ...(dto.address    !== undefined && { address: dto.address }),
-        ...(dto.start_date       && { start_date: new Date(dto.start_date) }),
-        ...(dto.end_date         && { end_date: new Date(dto.end_date) }),
-        ...(dto.status           && { status: dto.status }),
-        ...(dto.contract_amount  !== undefined && { contract_amount: dto.contract_amount }),
+        ...(dto.name            !== undefined && { name: dto.name }),
+        ...(dto.address         !== undefined && { address: dto.address }),
+        ...(dto.start_date      !== undefined && { start_date: dto.start_date ? new Date(dto.start_date) : null }),
+        ...(dto.end_date        !== undefined && { end_date: dto.end_date ? new Date(dto.end_date) : null }),
+        ...(dto.status          !== undefined && { status: dto.status }),
+        ...(dto.contract_amount !== undefined && { contract_amount: dto.contract_amount }),
       },
     });
   }
@@ -154,29 +154,29 @@ export class SitesService {
   async getCostSummary(tenantId: string, siteId: string) {
     await this.findOne(tenantId, siteId);
 
-    const siteWorkers = await this.prisma.siteWorker.findMany({
-      where: { site_id: siteId, tenant_id: tenantId },
-      select: { worker_id: true, daily_wage_override: true },
-    });
+    const [siteWorkers, attendance, materials, expenses] = await Promise.all([
+      this.prisma.siteWorker.findMany({
+        where: { site_id: siteId, tenant_id: tenantId, is_active: true },
+        select: { worker_id: true, daily_wage_override: true },
+      }),
+      this.prisma.attendanceRecord.findMany({
+        where: { site_id: siteId, tenant_id: tenantId },
+        include: { worker: { select: { daily_wage: true } } },
+      }),
+      this.prisma.materialEntry.findMany({
+        where: { site_id: siteId, tenant_id: tenantId },
+        select: { entry_date: true, total_amount: true },
+      }),
+      this.prisma.siteExpense.findMany({
+        where: { site_id: siteId, tenant_id: tenantId },
+        select: { expense_date: true, amount: true },
+      }),
+    ]);
+
     const overrideMap: Record<string, number | null> = {};
     for (const sw of siteWorkers) {
       overrideMap[sw.worker_id] = sw.daily_wage_override ? Number(sw.daily_wage_override) : null;
     }
-
-    const attendance = await this.prisma.attendanceRecord.findMany({
-      where: { site_id: siteId, tenant_id: tenantId },
-      include: { worker: { select: { daily_wage: true } } },
-    });
-
-    const materials = await this.prisma.materialEntry.findMany({
-      where: { site_id: siteId, tenant_id: tenantId },
-      select: { entry_date: true, total_amount: true },
-    });
-
-    const expenses = await this.prisma.siteExpense.findMany({
-      where: { site_id: siteId, tenant_id: tenantId },
-      select: { expense_date: true, amount: true },
-    });
 
     const monthly: Record<string, { month: string; labor: number; material: number; other: number }> = {};
     const getMonth = (date: Date) => new Date(date).toISOString().slice(0, 7);

@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import api from '@/lib/api';
-import { formatNumber } from '@/lib/utils';
+import { formatNumber, SITE_STATUS_LABEL, SITE_STATUS_COLOR } from '@/lib/utils';
 import { useSiteDetail, useSiteCost, useSiteNotes } from '@/hooks/useSites';
 import { useWorkers } from '@/hooks/useWorkers';
 import { SearchableSelect } from '@/components/SearchableSelect';
@@ -24,13 +24,7 @@ import {
 } from 'recharts';
 
 // ─── 상수 ────────────────────────────────────────────────
-const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', PAUSED: '보류' };
-const STATUS_COLOR: Record<string, string> = {
-  PLANNING: 'bg-yellow-100 text-yellow-700',
-  ACTIVE: 'bg-green-100 text-green-700',
-  COMPLETED: 'bg-gray-100 text-gray-700',
-  PAUSED: 'bg-red-100 text-red-600',
-};
+// STATUS_LABEL / STATUS_COLOR → @/lib/utils에서 import
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 type Tab = 'workers' | 'materials' | 'cost' | 'calendar';
@@ -167,15 +161,15 @@ export default function SiteDetailPage() {
           {site.address && <p className="text-sm text-gray-500 mt-0.5">{site.address}</p>}
         </div>
         <div className="flex items-center gap-2">
-          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLOR[site.status]}`}>
-            {STATUS_LABEL[site.status]}
+          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${SITE_STATUS_COLOR[site.status]}`}>
+            {SITE_STATUS_LABEL[site.status]}
           </span>
           <select
             value={site.status}
             onChange={(e) => changeStatus.mutate(e.target.value)}
             className="text-xs border border-gray-300 rounded-lg px-2 py-1"
           >
-            {Object.entries(STATUS_LABEL).map(([v, l]) => (
+            {Object.entries(SITE_STATUS_LABEL).map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
           </select>
@@ -339,7 +333,7 @@ export default function SiteDetailPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                         <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Math.round(v / 10000)}만`} />
-                        <Tooltip formatter={(v: number) => [`${formatNumber(Math.round(v))}원`, '노무비']} />
+                        <Tooltip formatter={(v) => [`${formatNumber(Math.round(Number(v)))}원`, '노무비']} />
                         <Line type="monotone" dataKey="labor" stroke="#3b82f6" strokeWidth={2} dot={{ r: 3 }} />
                       </LineChart>
                     </ResponsiveContainer>
@@ -351,7 +345,7 @@ export default function SiteDetailPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                         <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Math.round(v / 10000)}만`} />
-                        <Tooltip formatter={(v: number) => [`${formatNumber(Math.round(v))}원`, '자재비']} />
+                        <Tooltip formatter={(v) => [`${formatNumber(Math.round(Number(v)))}원`, '자재비']} />
                         <Line type="monotone" dataKey="material" stroke="#22c55e" strokeWidth={2} dot={{ r: 3 }} />
                       </LineChart>
                     </ResponsiveContainer>
@@ -363,7 +357,7 @@ export default function SiteDetailPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                         <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Math.round(v / 10000)}만`} />
-                        <Tooltip formatter={(v: number, name: string) => [`${formatNumber(Math.round(v))}원`, name === 'labor' ? '노무비' : name === 'material' ? '자재비' : '기타']} />
+                        <Tooltip formatter={(v, name) => [`${formatNumber(Math.round(Number(v)))}원`, name === 'labor' ? '노무비' : name === 'material' ? '자재비' : '기타']} />
                         <Legend formatter={(v) => v === 'labor' ? '노무비' : v === 'material' ? '자재비' : '기타'} />
                         <Bar dataKey="labor" stackId="a" fill="#3b82f6" />
                         <Bar dataKey="material" stackId="a" fill="#22c55e" />

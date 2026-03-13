@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { formatNumber } from '@/lib/utils';
+import { formatNumber, SITE_STATUS_LABEL, SITE_STATUS_COLOR } from '@/lib/utils';
 import { downloadWorkerAttendanceXLSX } from '@/lib/xlsx-export';
 import { useWorkerDetail } from '@/hooks/useWorkers';
 
@@ -67,13 +67,7 @@ export default function WorkerDetailPage() {
     { key: 'bank_account', label: '계좌번호' },
   ];
 
-  const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', PAUSED: '보류' };
-  const STATUS_COLOR: Record<string, string> = {
-    PLANNING: 'bg-yellow-100 text-yellow-700',
-    ACTIVE: 'bg-green-100 text-green-700',
-    COMPLETED: 'bg-gray-100 text-gray-600',
-    PAUSED: 'bg-red-100 text-red-600',
-  };
+  // STATUS_LABEL / STATUS_COLOR → SITE_STATUS_LABEL / SITE_STATUS_COLOR (@/lib/utils)
 
   const totalWeight = attendance.reduce((s, r) => s + Number(r.weight), 0);
 
@@ -148,8 +142,8 @@ export default function WorkerDetailPage() {
                     <Link href={`/sites/${site.id}`} className="font-medium text-blue-600 hover:underline">
                       {site.name}
                     </Link>
-                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${STATUS_COLOR[site.status]}`}>
-                      {STATUS_LABEL[site.status]}
+                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${SITE_STATUS_COLOR[site.status]}`}>
+                      {SITE_STATUS_LABEL[site.status]}
                     </span>
                   </div>
                   <span className="text-gray-500 text-xs">
@@ -163,8 +157,8 @@ export default function WorkerDetailPage() {
                     <Link href={`/sites/${site.id}`} className="font-medium text-blue-600 hover:underline">
                       {site.name}
                     </Link>
-                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${STATUS_COLOR[site.status]}`}>
-                      {STATUS_LABEL[site.status]}
+                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${SITE_STATUS_COLOR[site.status]}`}>
+                      {SITE_STATUS_LABEL[site.status]}
                     </span>
                     <span className="text-xs text-gray-400">출근 기록</span>
                   </div>

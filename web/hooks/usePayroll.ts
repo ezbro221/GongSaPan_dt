@@ -43,7 +43,7 @@ export interface PayrollPreviewItem {
 export interface PayrollItem extends PayrollPreviewItem {
   id:                 string;
   is_manual_override: boolean;
-  worker:             { name: string; trade_type: string | null };
+  worker:             { name: string; trade_type: string | null; bank_name?: string | null; bank_account?: string | null };
 }
 
 export interface PayrollPreview {

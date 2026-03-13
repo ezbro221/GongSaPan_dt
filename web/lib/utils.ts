@@ -23,15 +23,17 @@ export const SITE_STATUS_COLOR: Record<string, string> = {
 };
 
 export const PAYROLL_STATUS_LABEL: Record<string, string> = {
-  DRAFT:     '초안',
-  CONFIRMED: '확정',
-  PAID:      '지급완료',
+  DRAFT:      '초안',
+  CALCULATED: '계산완료',
+  CONFIRMED:  '확정',
+  PAID:       '지급완료',
 };
 
 export const PAYROLL_STATUS_COLOR: Record<string, string> = {
-  DRAFT:     'bg-gray-100 text-gray-600',
-  CONFIRMED: 'bg-blue-100 text-blue-700',
-  PAID:      'bg-green-100 text-green-700',
+  DRAFT:      'bg-gray-100 text-gray-600',
+  CALCULATED: 'bg-yellow-100 text-yellow-700',
+  CONFIRMED:  'bg-blue-100 text-blue-700',
+  PAID:       'bg-green-100 text-green-700',
 };
 
 export function downloadCSV(filename: string, headers: string[], rows: (string | number)[][]) {

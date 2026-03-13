@@ -29,8 +29,7 @@ export default function AttendancePage() {
   const [workDate, setWorkDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [rows, setRows] = useState<AttendanceRow[]>([]);
   const [addingWorker, setAddingWorker] = useState(false);
-  const [addWorkerId, setAddWorkerId] = useState('');
-  const [addCode, setAddCode] = useState('');
+  const [staged, setStaged] = useState<{ worker_id: string; name: string; trade_type?: string; attendance_code: string }[]>([]);
   // 저장 완료 배너
   const [savedBanner, setSavedBanner] = useState<{ date: string; workers: string[] } | null>(null);
   // 작업자 검색 + 신규 등록
@@ -93,35 +92,36 @@ export default function AttendancePage() {
 
   const resetAddState = () => {
     setAddingWorker(false);
-    setAddWorkerId('');
-    setAddCode('');
+    setStaged([]);
     setNameSearch('');
     setShowSearchDrop(false);
     setCreateMode(false);
     setQuickForm({ name: '', daily_wage: '', trade_type: '', phone: '' });
   };
 
-  const handleAddWorker = () => {
-    if (!addWorkerId) return;
-    const worker = allWorkers.find((w) => w.id === addWorkerId);
+  const handleSelectSearchResult = (workerId: string) => {
+    if (rows.some((r) => r.worker_id === workerId) || staged.some((s) => s.worker_id === workerId)) return;
+    const worker = allWorkers.find((w) => w.id === workerId);
     if (!worker) return;
-    if (rows.some((r) => r.worker_id === addWorkerId)) {
-      alert('이미 추가된 작업자입니다.');
-      return;
-    }
-    setRows((prev) => [...prev, {
-      worker_id: addWorkerId,
+    setStaged((prev) => [...prev, {
+      worker_id: worker.id,
       name: worker.name,
-      attendance_code: addCode || defaultCode,
-      confirmed: true,
+      trade_type: worker.trade_type,
+      attendance_code: defaultCode,
     }]);
-    resetAddState();
+    setNameSearch('');
+    setShowSearchDrop(false);
   };
 
-  const handleSelectSearchResult = (workerId: string) => {
-    setAddWorkerId(workerId);
-    setShowSearchDrop(false);
-    setNameSearch('');
+  const handleBulkAdd = () => {
+    if (staged.length === 0) return;
+    setRows((prev) => [...prev, ...staged.map((s) => ({
+      worker_id: s.worker_id,
+      name: s.name,
+      attendance_code: s.attendance_code,
+      confirmed: true,
+    }))]);
+    resetAddState();
   };
 
   const handleQuickCreate = (e: React.FormEvent) => {
@@ -138,13 +138,14 @@ export default function AttendancePage() {
       },
       {
         onSuccess: (newWorker) => {
-          setRows((prev) => [...prev, {
+          setStaged((prev) => [...prev, {
             worker_id: newWorker.id,
             name: newWorker.name,
-            attendance_code: addCode || defaultCode,
-            confirmed: true,
+            trade_type: newWorker.trade_type,
+            attendance_code: defaultCode,
           }]);
-          resetAddState();
+          setCreateMode(false);
+          setQuickForm({ name: '', daily_wage: '', trade_type: '', phone: '' });
         },
       },
     );
@@ -383,54 +384,43 @@ export default function AttendancePage() {
                       </button>
                     </div>
                   </form>
-                ) : addWorkerId ? (
-                  /* ── 작업자 선택 완료 → 코드 선택 ── */
-                  <div className="flex gap-2 items-end bg-gray-50 rounded-lg p-3">
-                    <div className="flex-1">
-                      <label className="block text-xs text-gray-600 mb-1">작업자</label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-800">
-                          {allWorkers.find((w) => w.id === addWorkerId)?.name}
-                          {allWorkers.find((w) => w.id === addWorkerId)?.trade_type && (
-                            <span className="text-gray-500 ml-1">({allWorkers.find((w) => w.id === addWorkerId)?.trade_type})</span>
-                          )}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setAddWorkerId('')}
-                          className="text-xs text-blue-600 hover:underline"
-                        >
-                          변경
-                        </button>
-                      </div>
-                    </div>
-                    <div className="w-48">
-                      <label className="block text-xs text-gray-600 mb-1">출근 코드</label>
-                      <SearchableSelect
-                        options={codeOptions}
-                        value={addCode}
-                        onChange={setAddCode}
-                        placeholder={defaultCode ? `${defaultCode} - ${codes.find((c) => c.code === defaultCode)?.label ?? ''}` : '코드 선택...'}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleAddWorker}
-                      className="px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
-                    >
-                      추가
-                    </button>
-                    <button
-                      type="button"
-                      onClick={resetAddState}
-                      className="px-3 py-2 border border-gray-300 text-sm rounded-lg hover:bg-gray-50"
-                    >
-                      취소
-                    </button>
-                  </div>
                 ) : (
-                  /* ── 이름 검색 ── */
-                  <div className="bg-gray-50 rounded-lg p-3" ref={searchRef}>
+                  /* ── 다중 추가 패널 ── */
+                  <div className="bg-gray-50 rounded-lg p-3 border border-gray-200" ref={searchRef}>
+                    {/* 대기 목록 */}
+                    {staged.length > 0 && (
+                      <div className="mb-3">
+                        <p className="text-xs font-semibold text-gray-500 mb-1.5">추가 대기 ({staged.length}명)</p>
+                        <div className="space-y-1.5">
+                          {staged.map((s, i) => (
+                            <div key={s.worker_id} className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2">
+                              <span className="flex-1 text-sm font-medium text-gray-800">
+                                {s.name}
+                                {s.trade_type && <span className="text-gray-400 ml-1 font-normal">({s.trade_type})</span>}
+                              </span>
+                              <select
+                                value={s.attendance_code}
+                                onChange={(e) => setStaged((prev) => prev.map((item, idx) => idx === i ? { ...item, attendance_code: e.target.value } : item))}
+                                className="border border-gray-300 rounded px-2 py-1 text-xs"
+                              >
+                                {codes.map((c) => (
+                                  <option key={c.code} value={c.code}>{c.code} - {c.label}</option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => setStaged((prev) => prev.filter((_, idx) => idx !== i))}
+                                className="text-red-400 hover:text-red-600 text-xs px-1"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 검색 */}
                     <label className="block text-xs text-gray-600 mb-1">작업자 이름 검색</label>
                     <input
                       autoFocus
@@ -438,16 +428,16 @@ export default function AttendancePage() {
                       onChange={(e) => { setNameSearch(e.target.value); setShowSearchDrop(true); }}
                       onFocus={() => setShowSearchDrop(true)}
                       className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
-                      placeholder="이름을 입력하세요..."
+                      placeholder="이름 검색 후 선택하면 대기 목록에 추가됩니다..."
                     />
                     {showSearchDrop && (
                       <div className="mt-1 border border-gray-200 rounded-lg bg-white shadow-sm overflow-hidden">
                         {nameSearch.length === 0 ? (
-                          /* ── 최근 출근자 제안 ── */
                           (() => {
                             const suggestions = recentWorkers.filter(
                               (w) =>
                                 !rows.some((r) => r.worker_id === w.id) &&
+                                !staged.some((s) => s.worker_id === w.id) &&
                                 allWorkers.some((aw) => aw.id === w.id)
                             ).slice(0, 6);
                             return suggestions.length > 0 ? (
@@ -472,10 +462,11 @@ export default function AttendancePage() {
                             ) : null;
                           })()
                         ) : (
-                          /* ── 이름 검색 결과 ── */
                           (() => {
                             const matches = allWorkers.filter(
-                              (w) => w.name.includes(nameSearch) && !rows.some((r) => r.worker_id === w.id)
+                              (w) => w.name.includes(nameSearch) &&
+                                !rows.some((r) => r.worker_id === w.id) &&
+                                !staged.some((s) => s.worker_id === w.id)
                             );
                             return (
                               <>
@@ -509,7 +500,9 @@ export default function AttendancePage() {
                         )}
                       </div>
                     )}
-                    <div className="flex justify-end mt-2">
+
+                    {/* 액션 버튼 */}
+                    <div className="flex justify-between items-center mt-3">
                       <button
                         type="button"
                         onClick={resetAddState}
@@ -517,6 +510,16 @@ export default function AttendancePage() {
                       >
                         취소
                       </button>
+                      {staged.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleBulkAdd}
+                          className="px-4 py-1.5 text-sm font-semibold text-white rounded-lg"
+                          style={{ backgroundColor: '#E8621A' }}
+                        >
+                          {staged.length}명 출근 추가
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}
