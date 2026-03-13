@@ -76,15 +76,15 @@ export default function SitesPage() {
         onConfirm={() => { if (deleteTarget) remove.mutate(deleteTarget.id); setDeleteTarget(null); }}
         onCancel={() => setDeleteTarget(null)}
       />
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="text-xl font-bold text-gray-900">현장 관리</h1>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <input
             type="text"
             value={searchName}
             onChange={(e) => setSearchName(e.target.value)}
             placeholder="현장명 검색..."
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-48"
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-48"
           />
           <button
             onClick={() => { setEditingSite(null); setForm(EMPTY_FORM); setShowForm(true); }}
@@ -98,7 +98,7 @@ export default function SitesPage() {
       {showForm && (
         <div className="bg-white border border-gray-100 rounded-xl p-5 mb-6">
           <h2 className="font-semibold text-gray-800 mb-4">{editingSite ? '현장 수정' : '새 현장 등록'}</h2>
-          <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">현장명 *</label>
               <input
@@ -185,8 +185,8 @@ export default function SitesPage() {
           <p className="text-gray-500 text-sm">{searchName ? '검색 결과가 없습니다.' : '등록된 현장이 없습니다.'}</p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto">
+          <table className="w-full text-sm min-w-[640px]">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th className="text-left px-4 py-3 font-semibold text-gray-800">현장명</th>

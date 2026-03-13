@@ -152,18 +152,18 @@ export default function MaterialsPage() {
 
       {tab === 'materials' && (
         <>
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex flex-wrap items-center gap-3">
               <label className="text-sm text-gray-700 whitespace-nowrap">현장 필터:</label>
               <SearchableSelect
                 options={siteOptions}
                 value={filterSite}
                 onChange={setFilterSite}
                 placeholder="전체"
-                className="w-72"
+                className="w-full sm:w-72"
               />
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               {materials.length > 0 && (
                 <div className="text-sm text-gray-700">
                   공급가 <strong>{formatNumber(totalSupply)}원</strong> / 합계 <strong>{formatNumber(totalAmount)}원</strong>
@@ -181,7 +181,7 @@ export default function MaterialsPage() {
           {showForm && (
             <div className="bg-white border border-gray-100 rounded-xl p-5 mb-6">
               <h2 className="font-semibold text-gray-800 mb-4">자재비 등록</h2>
-              <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
+              <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">현장 *</label>
                   <SearchableSelect
@@ -310,8 +310,8 @@ export default function MaterialsPage() {
               <p className="text-gray-500 text-sm">자재비 기록이 없습니다.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-              <table className="w-full text-sm">
+            <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto">
+              <table className="w-full text-sm min-w-[900px]">
                 <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
                     <th className="text-left px-4 py-3 font-semibold text-gray-800">날짜</th>
@@ -585,7 +585,7 @@ export default function MaterialsPage() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-4 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 <div className="bg-white rounded-xl border border-gray-100 p-4">
                   <div className="text-xs text-gray-500">총 공급가</div>
                   <div className="mt-1 text-xl font-bold text-gray-900">
@@ -609,11 +609,11 @@ export default function MaterialsPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+              <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto">
                 <div className="px-4 py-3 border-b border-gray-100 font-semibold text-sm text-gray-800">
                   공급업체별 지출 현황
                 </div>
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[560px]">
                   <thead className="bg-gray-50 border-b border-gray-100">
                     <tr>
                       <th className="text-left px-4 py-3 font-semibold text-gray-800">공급업체</th>

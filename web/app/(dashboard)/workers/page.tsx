@@ -115,7 +115,7 @@ export default function WorkersPage() {
       {showForm && (
         <div className="bg-white border border-gray-100 rounded-xl p-5 mb-6">
           <h2 className="font-semibold text-gray-800 mb-4">{editingWorker ? '작업자 수정' : '새 작업자 등록'}</h2>
-          <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {FIELDS.map(({ key, label, required, type, placeholder }) => (
               <div key={key}>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
@@ -156,13 +156,13 @@ export default function WorkersPage() {
           <p className="text-gray-500 text-sm">등록된 작업자가 없습니다.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto">
           {filteredWorkers.length === 0 ? (
             <div className="p-12 text-center">
               <p className="text-gray-500 text-sm">"{search}"에 해당하는 작업자가 없습니다.</p>
             </div>
           ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[480px]">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th className="text-left px-4 py-3 font-semibold text-gray-800">이름</th>

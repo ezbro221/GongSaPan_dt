@@ -3,19 +3,11 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { formatNumber } from '@/lib/utils';
+import { formatNumber, SITE_STATUS_LABEL, SITE_STATUS_COLOR } from '@/lib/utils';
 import type { MaterialEntry, PayrollPeriod } from '@/types';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { useSites } from '@/hooks/useSites';
-
-const STATUS_LABEL: Record<string, string> = { PLANNING: '준비중', ACTIVE: '진행중', COMPLETED: '완료', PAUSED: '보류' };
-const STATUS_COLOR: Record<string, string> = {
-  PLANNING: 'bg-yellow-100 text-yellow-700',
-  ACTIVE: 'bg-green-100 text-green-700',
-  COMPLETED: 'bg-gray-100 text-gray-600',
-  PAUSED: 'bg-red-100 text-red-600',
-};
 
 function getDefaultRange() {
   const now = new Date();
@@ -130,7 +122,7 @@ export default function DashboardPage() {
             />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-gray-50 rounded-xl p-4">
             <div className="text-xs font-semibold text-gray-500 mb-2">총 자재비</div>
             <div className="text-2xl font-black text-gray-900">{formatNumber(totalMaterials)}<span className="text-sm font-normal text-gray-500 ml-1">원</span></div>
@@ -165,8 +157,8 @@ export default function DashboardPage() {
                 <li key={site.id}>
                   <Link href={`/sites/${site.id}`} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 group">
                     <span className="text-sm font-medium text-gray-800 group-hover:text-[#E8621A] transition-colors">{site.name}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLOR[site.status]}`}>
-                      {STATUS_LABEL[site.status]}
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${SITE_STATUS_COLOR[site.status]}`}>
+                      {SITE_STATUS_LABEL[site.status]}
                     </span>
                   </Link>
                 </li>

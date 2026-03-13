@@ -67,7 +67,7 @@ export default function PayrollPage() {
       {showForm && (
         <div className="bg-white border border-gray-100 rounded-xl p-5 mb-6">
           <h2 className="font-semibold text-gray-800 mb-4">급여 기간 생성</h2>
-          <form onSubmit={handleSubmit} className="flex gap-4 items-end">
+          <form onSubmit={handleSubmit} className="flex flex-wrap gap-4 items-end">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">시작일</label>
               <input
@@ -113,8 +113,8 @@ export default function PayrollPage() {
           <p className="text-gray-500 text-sm">급여 기간이 없습니다.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-white rounded-xl border border-gray-100 overflow-x-auto">
+          <table className="w-full text-sm min-w-[580px]">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th className="text-left px-4 py-3 font-semibold text-gray-800">기간</th>

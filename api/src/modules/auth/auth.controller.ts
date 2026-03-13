@@ -1,4 +1,5 @@
 import { Body, Controller, ForbiddenException, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -11,17 +12,21 @@ import { CurrentUser, type JwtPayload } from '../../common/decorators/current-us
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  // 로그인/회원가입: 1분에 10회 제한 (브루트포스 방지)
   @Post('register')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
   @Post('login')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
 
   @Post('reapply')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   reapply(@Body() dto: ReapplyDto) {
     return this.authService.reapply(dto);
   }
